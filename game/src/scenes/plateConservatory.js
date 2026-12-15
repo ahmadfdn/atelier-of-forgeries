@@ -1,107 +1,118 @@
-// Plate I: Sunlit Botanical Conservatory (Set I · Apprentice · 10 clues · 110s)
+// Plate I: Grand Victorian Botanical Hall (Set I · Apprentice · Curated 10 / Pool 15 · 115s)
 import {
-  applyAtelierPaper, drawBackdrop, drawIsoAwning, drawIsoBox, drawIsoBridge,
-  drawIsoClock, drawIsoCreature, drawIsoCylinder, drawIsoDustMotes, drawIsoFountain,
-  drawIsoLantern, drawIsoPlinth, drawIsoProp, drawIsoRoof, drawIsoTree, drawIsoWater, drawIsoWindow, isoProject,
-} from '../engine/isoRenderer.js';
+  A, drawArchedWindow, drawAwning, drawBirds, drawBookshelf, drawChandelier, drawClock, drawCreature,
+  drawFountain, drawFramedArt, drawLantern, drawPottedPlant, drawRoomShell, drawSignboard,
+  drawTable, drawVase, drawVignettePaper,
+} from '../engine/painterEngine.js';
 
-const P = (wx, wy, wz = 0) => isoProject(wx, wy, wz);
 const ANOMALIES = [
-  { id: 'sky-birds', x: 404, y: 92, hitRadius: 30, label: 'Conservatory Swallows', category: 'count', clue: 'Four swallows glide above the sunlit ridge instead of three.' },
-  { id: 'glass-crest', ...P(-2.2, -2.5, 6.2), hitRadius: 28, label: 'Stained Roof Crest', category: 'chromatic', clue: 'The conservatory finial orb shifts from amber gold to ruby crimson.' },
-  { id: 'wall-clock', ...P(-1.0, -3.5, 2.7), hitRadius: 26, label: 'Courtyard Gable Clock', category: 'signage', clue: 'The courtyard wall clock reads 3:45 instead of 10:10.' },
-  { id: 'pergola-awning', ...P(2.1, -1.2, 2.0), hitRadius: 32, label: 'Terracotta Pergola Awning', category: 'chromatic', clue: 'The striped pergola awning switches from terracotta to teal.' },
-  { id: 'hanging-lantern', ...P(-4.0, 0.2, 2.0), hitRadius: 28, label: 'Courtyard Post Lantern', category: 'lighting', clue: 'The west stone lantern flame is snuffed out.' },
-  { id: 'citrus-tree', ...P(4.1, 0.4, 1.5), hitRadius: 30, label: 'Blooming Citrus Tree', category: 'chromatic', clue: 'The sunlit citrus tree bears crimson blossoms instead of golden fruit.' },
-  { id: 'koi-fountain', ...P(0.2, 0.4, 0.4), hitRadius: 30, label: 'Marble Basin Koi', category: 'count', clue: 'Three golden koi swim inside the central stone fountain instead of two.' },
-  { id: 'garden-bridge', ...P(0.0, 3.3, 0.5), hitRadius: 28, label: 'Canal Footbridge Posts', category: 'count', clue: 'The wooden garden bridge rail carries 4 brass posts instead of 3.' },
-  { id: 'ginger-cat', ...P(-2.6, 3.2, 0.1), hitRadius: 26, label: 'Sleeping Ginger Cat', category: 'reflection', clue: 'The napping ginger cat faces the opposite direction on the flagstones.' },
-  { id: 'glazed-amphora', ...P(3.4, 2.6, 0.6), hitRadius: 26, label: 'Terracotta Garden Urn', category: 'chromatic', clue: 'The foreground glazed amphora shifts from terracotta orange to cobalt blue.' },
+  A('dome-swallows', 300, 76, 28, 'Conservatory Swallows', 'count', 'Three swallows glide past the sunlit conservatory arch instead of two.'),
+  A('gable-clock', 486, 82, 28, 'Botanical Wall Clock', 'signage', 'The conservatory brass clock reads 4:15 instead of 10:10.'),
+  A('hanging-lantern', 96, 88, 28, 'West Iron Lantern', 'lighting', 'The hanging iron lantern on the left arch is extinguished.'),
+  A('glass-butterfly', 205, 174, 26, 'Morpho Glass Butterfly', 'chromatic', 'The perched butterfly shifts from azure blue to crimson scarlet.'),
+  A('botanical-frame', 486, 196, 28, 'Framed Orchid Print', 'chromatic', 'The framed botanical blossom changes from ruby rose to golden amber.'),
+  A('awning-badge', 518, 294, 28, 'Potting Alcove Sign', 'signage', 'The brass herbarium plaque shifts from FLORA to VERDE.'),
+  A('koi-fountain', 300, 422, 32, 'Marble Basin Koi', 'count', 'Three golden koi swim in the marble fountain instead of two.'),
+  A('potting-vase', 118, 390, 28, 'Glazed Ceramic Urn', 'chromatic', 'The terracotta urn on the potting bench shifts to cobalt blue.'),
+  A('ginger-cat', 472, 492, 28, 'Sleeping Ginger Cat', 'reflection', 'The napping ginger cat on the flagstones faces the opposite direction.'),
+  A('citrus-plant', 86, 506, 28, 'Blooming Citrus Pot', 'chromatic', 'The foreground potted tree bears scarlet blossoms instead of golden fruit.'),
+  // Pool slots 11-15 (Daily Seed & full 120-clue audit)
+  A('chandelier-lit', 196, 82, 28, 'Brass Ceiling Sconce', 'lighting', 'Only two candles burn on the brass sconce instead of three.'),
+  A('sill-bird', 396, 244, 26, 'Window Sill Finch', 'reflection', 'The perched finch on the conservatory sill faces left instead of right.'),
+  A('bench-teapot', 192, 410, 26, 'Copper Watering Pitcher', 'architecture', 'A miniature brass lantern stands beside the urn on the bench.'),
+  A('fern-bloom', 528, 412, 28, 'East Palm Planter', 'chromatic', 'The east conservatory planter pot switches from terracotta to jade green.'),
+  A('step-lily', 300, 518, 28, 'Mosaic Floor Tile', 'architecture', 'The central emerald floor medallion changes from gold star to ruby diamond.'),
 ];
 
 export const plateConservatory = {
   id: 'conservatory',
   index: 1,
   set: 'Set I',
-  title: 'Sunlit Botanical Conservatory',
-  subtitle: 'Victorian Glasshouse Courtyard · Morning',
+  title: 'Grand Victorian Botanical Hall',
+  subtitle: 'Sunlit Glasshouse Atrium · Morning',
   difficulty: 'Apprentice',
-  timeLimitSec: 110,
+  curatedCount: 10,
+  timeLimitSec: 115,
   seed: 101,
   anomalies: ANOMALIES,
-  render(ctx, w, h, variant) {
-    const diff = (id) => variant === 'forgery' && id;
-    drawBackdrop(ctx, w, h, {
-      skyTop: '#d7ecdc', skyMid: '#f6ebd0', skyBot: '#d9c59e',
-      sun: { x: 110, y: 76, r: 150 }, clouds: 'rgba(255,253,245,0.62)', hills: 'rgba(115,165,128,0.32)', seed: this.seed,
+  render(ctx, w, h, variant, activeIds = null) {
+    const diff = (id) => variant === 'forgery' && (!activeIds || activeIds.has(id));
+    drawRoomShell(ctx, w, h, {
+      ceilH: 42, floorY: 392, wallTop: '#d4e8dc', wallBot: '#b6d5c4', wallPattern: 'stripe',
+      stripeCol: 'rgba(255,252,240,0.22)', wainscot: '#426b5c', wainscotH: 76, trim: '#c89b3c',
+      ceilCol: '#24473c', floorTop: '#e3d0ab', floorBot: '#c6ad82', floorStyle: 'checker',
+      checkerCol: 'rgba(255,250,235,0.28)',
+      rug: { x: 165, y: 472, w: 270, h: 86, col: '#28594b', border: '#e5b853' },
     });
-    // Sky birds (Anomaly 1: 3 vs 4)
-    const birds = [[376, 88], [404, 78], [430, 94]];
-    if (diff('sky-birds')) birds.push([418, 106]);
-    ctx.save(); ctx.strokeStyle = '#3e5446'; ctx.lineWidth = 2;
-    for (const [bx, by] of birds) {
-      ctx.beginPath(); ctx.moveTo(bx - 7, by + 2); ctx.quadraticCurveTo(bx - 3, by - 4, bx, by);
-      ctx.quadraticCurveTo(bx + 3, by - 4, bx + 7, by + 2); ctx.stroke();
+
+    // Grand central arched conservatory glass bay with volumetric sunbeam
+    drawArchedWindow(ctx, 175, 50, 250, 260, {
+      frame: '#2a5447', sill: '#b89468', cols: 4, rows: 4,
+      sky: { top: '#bde5e8', mid: '#f8efd4', bot: '#d7e8c6', sun: { x: 52, y: 48, r: 95 }, clouds: 'rgba(255,253,245,0.75)', mountains: 'rgba(92,148,118,0.45)', seed: 101 },
+      beam: 'rgba(255,248,200,0.24)',
+    });
+    // Side arched greenhouse windows
+    drawArchedWindow(ctx, 26, 68, 122, 200, {
+      frame: '#2a5447', sill: '#b89468', cols: 2, rows: 3,
+      sky: { top: '#c4e8ea', mid: '#f5ebd0', bot: '#dce9cc', clouds: 'rgba(255,253,245,0.65)', seed: 103 },
+    });
+
+    // Right herbarium shelving + awning alcove
+    drawBookshelf(ctx, 444, 240, 134, 152, { wood: '#5e3c24', back: '#2d1c10', rows: 3, seed: 105 });
+    drawAwning(ctx, 442, 232, 138, 22, '#c96238', '#faf3e0', 6);
+
+    const birds = [[284, 72], [314, 70]];
+    if (diff('dome-swallows')) birds.push([300, 86]);
+    drawBirds(ctx, birds, '#24473c');
+
+    // Anomaly 2: Wall Clock (10:10 vs 4:15)
+    drawClock(ctx, 486, 82, 24, diff('gable-clock') ? 125 : 300, diff('gable-clock') ? 90 : 60, { rim: '#c89b3c' });
+
+    // Anomaly 3: West Hanging Lantern (lit vs snuffed)
+    drawLantern(ctx, 96, 88, 1.0, { chain: true, lit: !diff('hanging-lantern'), body: '#fde047', cap: '#24473c' });
+
+    // Anomaly 11: Brass Chandelier Sconce (3 vs 2 lit)
+    drawChandelier(ctx, 196, 82, 42, 3, diff('chandelier-lit') ? 2 : 3);
+
+    // Anomaly 4: Morpho Butterfly
+    drawCreature(ctx, 205, 174, 'butterfly', diff('glass-butterfly') ? '#e11d48' : '#0ea5e9', false, 1.25);
+
+    // Anomaly 5: Framed Botanical Orchid Print
+    drawFramedArt(ctx, 456, 166, 60, 58, 'botanical', { accent: diff('botanical-frame') ? '#f59e0b' : '#e11d48' });
+
+    // Anomaly 12: Window Sill Finch
+    drawCreature(ctx, 396, 244, 'bird', '#d97706', diff('sill-bird'), 1.05);
+
+    // Anomaly 6: Herbarium Plaque Sign
+    drawSignboard(ctx, 482, 282, 72, 24, diff('awning-badge') ? 'VERDE' : 'FLORA', '#24473c', '#fde68a');
+
+    // Left Potting Workbench + Anomaly 8 (Ceramic Urn) + Anomaly 13 (Mini Lantern)
+    drawTable(ctx, 54, 412, 168, 70, { top: '#8c5a32', leg: '#523219', cloth: '#f5ebd2' });
+    drawVase(ctx, 118, 392, 1.1, diff('potting-vase') ? '#2563eb' : '#d2693c', '#fde68a', [[-7, -26, '#f43f5e'], [6, -28, '#facc15'], [0, -32, '#fb7185']]);
+    drawPottedPlant(ctx, 64, 392, 0.72, { pot: '#b45309', leafCol: '#2d6a4f' });
+    if (diff('bench-teapot')) {
+      drawLantern(ctx, 192, 404, 0.72, { lit: true, body: '#facc15', cap: '#3b2416' });
+    } else {
+      drawVase(ctx, 192, 402, 0.72, '#0d9488', '#fde68a');
     }
-    ctx.restore();
-
-    drawIsoPlinth(ctx, 10, 10, 1.4, '#e5d4b3', '#b89468', '#8d6b47', 'rgba(120,86,54,0.22)');
-    // Shimmering courtyard canal along front-south edge
-    drawIsoWater(ctx, -3.5, 2.6, 0.04, 7.2, 1.6, { deep: '#2a7f8a', shallow: '#52b2bf', shimmer: 'rgba(255,255,255,0.4)' });
-
-    // Back-left Glass Conservatory Wing + sunlit glasshouse windows
-    drawIsoBox(ctx, -4.4, -4.4, 0, 4.4, 3.2, 2.8, { top: '#d8efe7', left: '#a6d8cc', right: '#86bfb2', edge: '#345e53', shadow: true });
-    drawIsoWindow(ctx, 'left', -4.0, -1.18, 0.6, 1.4, 1.5, { glass: '#e0f7fa', glow: 'rgba(255,251,235,0.35)', frame: '#2e594d' });
-    drawIsoWindow(ctx, 'left', -2.2, -1.18, 0.6, 1.4, 1.5, { glass: '#e0f7fa', glow: 'rgba(255,251,235,0.35)', frame: '#2e594d' });
-    drawIsoRoof(ctx, -4.4, -4.4, 2.8, 4.4, 3.2, 2.2, { left: '#bfe8dc', right: '#8bc9ba', back: '#72b3a3', gable: '#cdeee3', ribs: '#2e594d', edge: '#2e594d' }, 'x');
-    // Stained finial spire on roof crest (Anomaly 2)
-    drawIsoCylinder(ctx, -2.2, -2.8, 4.9, 6, 1.1, { top: diff('glass-crest') ? '#e11d48' : '#f59e0b', light: '#d4a64a', dark: '#8c621c' });
-
-    // Courtyard Wall Clock on glasshouse front (Anomaly 3)
-    drawIsoClock(ctx, -1.0, -3.5, 2.7, 13, diff('wall-clock') ? 105 : 300, diff('wall-clock') ? 270 : 60);
-
-    // Back-right Stone Potting Pavilion + doorway + Striped Pergola Awning (Anomaly 4)
-    drawIsoBox(ctx, 0.2, -4.4, 0, 3.8, 2.6, 2.4, { top: '#efe2c6', left: '#d9c39b', right: '#b89d74', shadow: true });
-    drawIsoWindow(ctx, 'left', 1.4, -1.78, 0.0, 1.1, 1.6, { glass: '#5c3a21', frame: '#3e2723', mullion: false });
-    drawIsoRoof(ctx, 0.2, -4.4, 2.4, 3.8, 2.6, 1.4, { left: '#c96238', right: '#9b4322', back: '#823418', gable: '#e5d3b3' }, 'x');
-    drawIsoAwning(ctx, 'left', 0.9, -1.8, 1.85, 2.4, 1.0, diff('pergola-awning') ? '#0d9488' : '#d2693c', '#faf3e0', 5);
-
-    // Lush 3D Trees & Potted Ferns (Anomaly 6: citrus tree gold vs crimson fruit)
-    drawIsoTree(ctx, -4.1, -0.8, 0, 0.9, 'cypress', ['#40916c', '#1b4332'], this.seed + 2);
-    drawIsoTree(ctx, 4.1, -3.6, 0, 0.85, 'cypress', ['#52b788', '#2d6a4f'], this.seed + 4);
-    drawIsoTree(ctx, 4.1, 0.4, 0, 1.05, 'canopy', ['#52b788', '#2d6a4f', diff('citrus-tree') ? '#ef4444' : '#fbbf24'], this.seed + 6);
-    drawIsoTree(ctx, -3.8, 4.1, 0, 0.72, 'canopy', ['#74c69d', '#2d6a4f'], this.seed + 8);
 
     // Central Tiered Marble Koi Fountain (Anomaly 7: 2 vs 3 koi)
-    drawIsoFountain(ctx, 0.2, 0.4, 0, 29, '#f0e7d5', '#3296a6', diff('koi-fountain') ? 3 : 2);
+    drawFountain(ctx, 300, 422, 146, 98, diff('koi-fountain') ? 3 : 2);
 
-    // Courtyard Post Lantern (Anomaly 5: lit vs snuffed)
-    drawIsoLantern(ctx, -4.0, 0.2, 0, 1.05, '#2b453c', '#fde047', !diff('hanging-lantern'), true);
-    drawIsoLantern(ctx, 4.0, 1.5, 0, 0.9, '#2b453c', '#fde047', true, true);
+    // Anomaly 15: Central Rug Medallion
+    ctx.save(); ctx.translate(300, 518);
+    ctx.fillStyle = diff('step-lily') ? '#e11d48' : '#eab308'; ctx.strokeStyle = '#241710'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(0, -14); ctx.lineTo(18, 0); ctx.lineTo(0, 14); ctx.lineTo(-18, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.restore();
 
-    // Courtyard Storytelling Props (flowerbeds, bench, potting crates, water lilies)
-    drawIsoProp(ctx, -2.4, -0.6, 0, 'bench', '#8c5a32', '#3a2313');
-    drawIsoProp(ctx, -2.2, 0.4, 0, 'flowerbed', '#b89468', '#a855f7');
-    drawIsoProp(ctx, 2.4, 0.8, 0, 'flowerbed', '#b89468', '#f43f5e');
-    drawIsoProp(ctx, 3.2, -0.9, 0, 'crates', '#9c6644', '#d2693c');
-    drawIsoProp(ctx, -1.7, 3.4, 0.06, 'lily', '#2d6a4f', '#fbcfe8');
-    drawIsoProp(ctx, 1.6, 3.5, 0.06, 'lily', '#2d6a4f', '#fbcfe8');
-    drawIsoProp(ctx, 2.5, 3.1, 0.06, 'lily', '#2d6a4f', '#fef08a');
+    // Lush Floor Planters + Anomaly 10 (Citrus) + Anomaly 14 (East Pot)
+    drawPottedPlant(ctx, 86, 512, 1.12, { pot: '#c96238', leafCol: '#2d6a4f', bloom: diff('citrus-plant') ? '#ef4444' : '#fbbf24' });
+    drawPottedPlant(ctx, 528, 412, 1.0, { pot: diff('fern-bloom') ? '#0d9488' : '#c96238', leafCol: '#1b4332' });
+    drawPottedPlant(ctx, 558, 512, 0.92, { pot: '#b45309', leafCol: '#40916c', bloom: '#f472b6' });
 
-    // Arched Wooden Garden Bridge (Anomaly 8: 3 vs 4 brass posts)
-    drawIsoBridge(ctx, -0.5, 2.4, 0.05, 2.0, 1.0, { deck: '#9c6644', rail: '#6c4226', accent: '#eab308' }, 'y', diff('garden-bridge') ? 4 : 3);
+    // Anomaly 9: Sleeping Ginger Cat (flip)
+    drawCreature(ctx, 472, 492, 'cat', '#df823b', diff('ginger-cat'), 1.18);
 
-    // Sleeping Ginger Cat (Anomaly 9: facing flip)
-    drawIsoCreature(ctx, -2.6, 3.2, 0.1, 'cat', '#df823b', diff('ginger-cat'));
-
-    // Foreground Terracotta/Cobalt Glazed Amphora Urn (Anomaly 10)
-    drawIsoCylinder(ctx, 3.4, 2.6, 0, 12, 0.9, {
-      top: diff('glazed-amphora') ? '#60a5fa' : '#e48a5b',
-      light: diff('glazed-amphora') ? '#2563eb' : '#d2693c',
-      dark: diff('glazed-amphora') ? '#1e3a8a' : '#7c2d12',
-    });
-
-    drawIsoDustMotes(ctx, 90, 80, 340, 320, 20, '#fffbeb', this.seed + 15);
-    applyAtelierPaper(ctx, w, h, this.seed, 0.14);
+    drawVignettePaper(ctx, w, h, this.seed, 0.14);
   },
 };

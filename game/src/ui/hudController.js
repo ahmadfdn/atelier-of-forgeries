@@ -1,179 +1,106 @@
-// Synchronizes the Curator Cockpit Rail, Spine Counter, Candle Gauge, and Forensics Feed.
-
-import { MAX_HINTS, SIGNATURE_RULE_BANNER, WAX_REFILL_SECONDS, WAX_REFILL_STREAK, getCategoryMeta } from '../config.js';
+// Synchronizes Top Bar, Brass Spine, Candle Gauge, Optical Instruments, and Forensics Dock.
+import { MAX_HINTS, SIGNATURE_RULE_BANNER, WAX_REFILL_SECONDS, WAX_REFILL_STREAK } from '../config.js';
 import { computeScoreBreakdown } from '../engine/diffEngine.js';
 
-function toRoman(n) {
-  return ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'][n - 1] ?? String(n);
-}
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
 
 export function formatClock(seconds) {
   const safe = Math.max(0, Math.round(seconds));
-  const m = Math.floor(safe / 60);
-  const s = safe % 60;
-  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  return `${String(Math.floor(safe / 60)).padStart(2, '0')}:${String(safe % 60).padStart(2, '0')}`;
 }
 
 export function createHudController(doc, scopeSummary) {
+  const $ = (id) => doc.getElementById(id);
   const el = {
-    plateSubtitle: doc.getElementById('plate-subtitle'),
-    ruleBanner: doc.getElementById('rule-banner'),
-    scopeStrip: doc.getElementById('scope-strip'),
-    benchStage: doc.getElementById('bench-stage'),
-    spineRemaining: doc.getElementById('spine-remaining'),
-    spineStreak: doc.getElementById('spine-streak'),
-    hudRemaining: doc.getElementById('hud-remaining'),
-    hudProgress: doc.getElementById('hud-progress'),
-    hudAccuracy: doc.getElementById('hud-accuracy'),
-    sealPips: doc.getElementById('seal-pips'),
-    candleCard: doc.getElementById('candle-card'),
-    candleWaxRect: doc.getElementById('candle-wax-rect'),
-    candleFlameOuter: doc.getElementById('candle-flame-outer'),
-    candleFlameInner: doc.getElementById('candle-flame-inner'),
-    candleWick: doc.getElementById('candle-wick'),
-    hudTimer: doc.getElementById('hud-timer'),
-    waxBar: doc.getElementById('wax-bar'),
-    waxForecast: doc.getElementById('wax-forecast'),
-    btnHint: doc.getElementById('btn-hint'),
-    hintCount: doc.getElementById('hint-count'),
-    btnLoupe: doc.getElementById('btn-loupe'),
-    btnUv: doc.getElementById('btn-uv'),
-    btnMute: doc.getElementById('btn-mute'),
-    loupeReadoutA: doc.getElementById('loupe-readout-a'),
-    loupeReadoutB: doc.getElementById('loupe-readout-b'),
-    forensicsBox: doc.getElementById('forensics-box'),
-    forensicsTitle: doc.getElementById('forensics-title'),
-    forensicsBadge: doc.getElementById('forensics-badge'),
-    forensicsBody: doc.getElementById('forensics-body'),
-    findsCountChip: doc.getElementById('finds-count-chip'),
-    findsList: doc.getElementById('finds-list'),
-    statusLive: doc.getElementById('status-live'),
+    sub: $('plate-subtitle'), rule: $('rule-banner'), scope: $('scope-strip'), mode: $('btn-mode'),
+    stage: $('bench-stage'), spRem: $('spine-remaining'), spStr: $('spine-streak'),
+    rem: $('hud-remaining'), prog: $('hud-progress'), acc: $('hud-accuracy'), pips: $('seal-pips'),
+    cCard: $('candle-card'), waxRect: $('candle-wax-rect'), flOut: $('candle-flame-outer'),
+    flIn: $('candle-flame-inner'), wick: $('candle-wick'), timer: $('hud-timer'),
+    waxBar: $('wax-bar'), forecast: $('wax-forecast'), hint: $('btn-hint'), hintCnt: $('hint-count'),
+    loupe: $('btn-loupe'), uv: $('btn-uv'), blink: $('btn-blink'), mute: $('btn-mute'),
+    rA: $('loupe-readout-a'), rB: $('loupe-readout-b'), fBox: $('forensics-box'),
+    fTitle: $('forensics-title'), fBadge: $('forensics-badge'), fBody: $('forensics-body'),
+    fCnt: $('finds-count-chip'), live: $('status-live'),
   };
 
-  el.ruleBanner.textContent = SIGNATURE_RULE_BANNER;
-  el.scopeStrip.textContent = `${scopeSummary.plateCount} PLATES · ${scopeSummary.totalAnomalies} CLUES · ${scopeSummary.categories} TYPES`;
+  el.rule.textContent = SIGNATURE_RULE_BANNER;
+  el.scope.textContent = `${scopeSummary.plateCount} PLATES · ${scopeSummary.totalAnomalies} CLUES · ${scopeSummary.categories} TYPES`;
 
-  let lastPlateId = null;
-  let lastFindsKey = '';
+  const setBtnKbd = (btn, text, key) => {
+    btn.textContent = `${text} `;
+    const k = doc.createElement('kbd'); k.textContent = key; btn.appendChild(k);
+  };
 
-  function render(state) {
-    const breakdown = computeScoreBreakdown(state);
-    const plate = state.plate;
+  let lastSubKey = '';
+
+  function render(state, blinkActive = false) {
+    const b = computeScoreBreakdown(state), plate = state.plate;
     const waxPct = Math.max(0, Math.min(100, (state.timeLeftSec / plate.timeLimitSec) * 100));
-    const isCritical = waxPct <= 25 && !breakdown.completed;
+    const critical = waxPct <= 25 && !b.completed;
 
-    if (lastPlateId !== plate.id) {
-      lastPlateId = plate.id;
-      el.plateSubtitle.textContent = `PLATE ${toRoman(plate.index)} · ${plate.title.toUpperCase()} · ${plate.difficulty.toUpperCase()}`;
+    const subKey = `${plate.id}:${state.mode}`;
+    if (lastSubKey !== subKey) {
+      lastSubKey = subKey;
+      const tag = state.mode === 'daily' ? 'DAILY SEED' : plate.difficulty.toUpperCase();
+      el.sub.textContent = `PLATE ${ROMAN[plate.index - 1] ?? plate.index} · ${plate.title.toUpperCase()} · ${tag}`;
     }
 
-    el.spineRemaining.textContent = String(breakdown.remainingCount);
-    el.spineStreak.textContent = `×${state.streak}`;
+    el.mode.classList.toggle('active', state.mode === 'daily');
+    el.mode.setAttribute('aria-pressed', String(state.mode === 'daily'));
+    setBtnKbd(el.mode, state.mode === 'daily' ? 'Daily' : 'Curated', 'S');
 
-    el.hudRemaining.textContent = `${breakdown.remainingCount} LEFT`;
-    el.hudProgress.textContent =
-      breakdown.hintPenaltyPoints > 0
-        ? `${breakdown.foundCount} / ${breakdown.totalCount} FOUND · ${breakdown.totalScore} PTS (-${breakdown.hintPenaltyPoints} HINT)`
-        : `${breakdown.foundCount} / ${breakdown.totalCount} FOUND · ${breakdown.totalScore} PTS`;
-    el.hudAccuracy.textContent = `${breakdown.accuracyPct}% ACC`;
+    el.spRem.textContent = String(b.remainingCount);
+    el.spStr.textContent = `×${state.streak}`;
+    el.rem.textContent = `${b.remainingCount} LEFT`;
+    el.prog.textContent = b.hintPenaltyPoints > 0
+      ? `${b.foundCount}/${b.totalCount} FOUND · ${b.totalScore} PTS (-${b.hintPenaltyPoints} HINT)`
+      : `${b.foundCount} / ${b.totalCount} FOUND · ${b.totalScore} PTS`;
+    el.acc.textContent = `${b.accuracyPct}% ACC`;
 
-    // Seal pips
-    if (el.sealPips.childElementCount !== breakdown.totalCount) {
-      el.sealPips.replaceChildren();
-      for (let i = 0; i < breakdown.totalCount; i++) {
-        const pip = doc.createElement('span');
-        pip.className = 'seal-pip';
-        el.sealPips.appendChild(pip);
+    if (el.pips.childElementCount !== b.totalCount) {
+      el.pips.replaceChildren();
+      for (let i = 0; i < b.totalCount; i++) {
+        const pip = doc.createElement('span'); pip.className = 'seal-pip'; el.pips.appendChild(pip);
       }
     }
-    Array.from(el.sealPips.children).forEach((pip, idx) => {
-      pip.classList.toggle('found', idx < breakdown.foundCount);
-    });
+    Array.from(el.pips.children).forEach((pip, i) => pip.classList.toggle('found', i < b.foundCount));
 
-    // Candle wax gauge & in-frame critical urgency
-    el.benchStage.classList.toggle('wax-critical', isCritical);
-    el.candleCard.classList.toggle('critical', isCritical);
-    el.hudTimer.textContent = formatClock(state.timeLeftSec);
+    el.stage.classList.toggle('wax-critical', critical);
+    el.cCard.classList.toggle('critical', critical);
+    el.timer.textContent = formatClock(state.timeLeftSec);
     el.waxBar.style.width = `${waxPct.toFixed(1)}%`;
 
-    const waxH = Math.max(4, Math.round((34 * waxPct) / 100));
-    const waxY = 56 - waxH;
-    el.candleWaxRect.setAttribute('y', String(waxY));
-    el.candleWaxRect.setAttribute('height', String(waxH));
-    el.candleWick.setAttribute('y1', String(waxY - 6));
-    el.candleWick.setAttribute('y2', String(waxY));
-    el.candleFlameOuter.setAttribute('cy', String(waxY - 10));
-    el.candleFlameInner.setAttribute('cy', String(waxY - 9));
+    const waxH = Math.max(4, Math.round((34 * waxPct) / 100)), waxY = 56 - waxH;
+    el.waxRect.setAttribute('y', String(waxY)); el.waxRect.setAttribute('height', String(waxH));
+    el.wick.setAttribute('y1', String(waxY - 6)); el.wick.setAttribute('y2', String(waxY));
+    el.flOut.setAttribute('cy', String(waxY - 10)); el.flIn.setAttribute('cy', String(waxY - 9));
 
-    const nextMod = state.streak % WAX_REFILL_STREAK;
-    const toBonus = WAX_REFILL_STREAK - nextMod;
-    el.waxForecast.textContent = `STREAK ×${state.streak} → +${toBonus} (+${WAX_REFILL_SECONDS}s) · MISS (-8s)`;
+    const toBonus = WAX_REFILL_STREAK - (state.streak % WAX_REFILL_STREAK);
+    el.forecast.textContent = `STREAK ×${state.streak} → +${toBonus} (+${WAX_REFILL_SECONDS}s) · MISS (-8s)`;
 
-    // Tools state
     const hintsLeft = Math.max(0, MAX_HINTS - state.hintsUsed);
-    el.hintCount.textContent = `(${hintsLeft})`;
-    el.btnHint.disabled = hintsLeft === 0 || breakdown.remainingCount === 0 || state.ended;
-    el.btnLoupe.classList.toggle('active', state.loupeEnabled);
-    el.btnLoupe.setAttribute('aria-pressed', String(state.loupeEnabled));
-    el.btnUv.classList.toggle('active', state.uvEnabled);
-    el.btnUv.setAttribute('aria-pressed', String(state.uvEnabled));
-    el.btnMute.setAttribute('aria-pressed', String(state.muted));
-    el.btnMute.textContent = state.muted ? 'Muted ' : 'Audio ';
-    const kbdM = doc.createElement('kbd');
-    kbdM.textContent = 'M';
-    el.btnMute.appendChild(kbdM);
+    el.hintCnt.textContent = `(${hintsLeft})`;
+    el.hint.disabled = hintsLeft === 0 || b.remainingCount === 0 || state.ended;
+    el.loupe.classList.toggle('active', state.loupeEnabled); el.loupe.setAttribute('aria-pressed', String(state.loupeEnabled));
+    el.uv.classList.toggle('active', state.uvEnabled); el.uv.setAttribute('aria-pressed', String(state.uvEnabled));
+    el.blink.classList.toggle('active', blinkActive); el.blink.setAttribute('aria-pressed', String(blinkActive));
+    el.blink.disabled = state.ended || state.paused;
+    el.mute.setAttribute('aria-pressed', String(state.muted));
+    setBtnKbd(el.mute, state.muted ? 'Muted' : 'Audio', 'M');
 
-    el.loupeReadoutA.textContent = state.loupeEnabled
-      ? state.uvEnabled
-        ? 'UV LOUPE 1.8×'
-        : 'LOUPE 1.8×'
-      : 'DIRECT VIEW';
-    el.loupeReadoutB.textContent = state.paused ? 'PAUSED' : 'SYNCED';
+    el.rA.textContent = state.loupeEnabled ? (blinkActive ? 'BLINK 2.0×' : state.uvEnabled ? 'UV LOUPE 2.0×' : 'LOUPE 2.0×') : 'DIRECT VIEW';
+    el.rB.textContent = state.paused ? 'PAUSED' : state.mode === 'daily' ? 'DAILY SEED' : 'SYNCED';
 
-    // Forensics card
     const f = state.forensics;
-    el.forensicsBox.classList.remove('is-miss', 'is-hint');
-    if (f?.kind === 'miss') el.forensicsBox.classList.add('is-miss');
-    if (f?.kind === 'hint') el.forensicsBox.classList.add('is-hint');
-    el.forensicsTitle.textContent = f?.title ?? 'INSPECTION BRIEF';
-    el.forensicsBadge.textContent = f?.badge ?? 'READY';
-    el.forensicsBody.textContent =
-      f?.body ?? 'Inspect both plates with the synced 1.8× brass loupe. Stamp anomalies on either frame.';
-
-    // Stamped clues feed (only rebuild when finds change)
-    const findsKey = `${plate.id}:${state.finds.map((x) => x.id).join(',')}`;
-    if (findsKey !== lastFindsKey) {
-      lastFindsKey = findsKey;
-      el.findsCountChip.textContent = `${state.finds.length} STAMPED`;
-      el.findsList.replaceChildren();
-      [...state.finds].reverse().forEach((item, revIdx) => {
-        const orderNum = state.finds.length - revIdx;
-        const catMeta = getCategoryMeta(item.category);
-        const li = doc.createElement('li');
-
-        const left = doc.createElement('span');
-        left.className = 'find-left';
-        const idxSpan = doc.createElement('span');
-        idxSpan.className = 'find-idx';
-        idxSpan.textContent = `#${orderNum}`;
-        const nameSpan = doc.createElement('span');
-        nameSpan.className = 'find-name';
-        nameSpan.textContent = `${item.label} (${catMeta.short})`;
-        left.append(idxSpan, nameSpan);
-
-        const ptsSpan = doc.createElement('span');
-        ptsSpan.className = 'find-pts';
-        ptsSpan.textContent = `+${item.pointsEarned}`;
-
-        li.append(left, ptsSpan);
-        el.findsList.appendChild(li);
-      });
-    }
+    el.fBox.classList.remove('is-miss', 'is-hint');
+    if (f?.kind === 'miss') el.fBox.classList.add('is-miss');
+    if (f?.kind === 'hint') el.fBox.classList.add('is-hint');
+    el.fTitle.textContent = f?.title ?? 'INSPECTION BRIEF';
+    el.fBadge.textContent = f?.badge ?? 'READY';
+    el.fBody.textContent = f?.body ?? 'Inspect both plates with the synced 2.0× brass loupe.';
+    el.fCnt.textContent = `${state.finds.length} STAMPED`;
   }
 
-  function announce(msg) {
-    el.statusLive.textContent = msg;
-  }
-
-  return { render, announce };
+  return { render, announce: (msg) => { el.live.textContent = msg; } };
 }

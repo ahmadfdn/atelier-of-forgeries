@@ -1,5 +1,5 @@
 // Serves game/ locally on 127.0.0.1:0, drives headless Chrome/Edge via CDP at 1280x720,
-// runs a 60-anomaly pixel-diff fairness audit across all 6 plates, verifies zero console/network/layout errors,
+// runs a 120-anomaly pixel-diff fairness audit across all 8 plates, verifies zero console/network/layout errors,
 // and captures 4 JPEG screenshots <= 250 KiB.
 
 import { createReadStream, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -179,7 +179,7 @@ async function main() {
       }
     });
 
-    // 1. Run 60-anomaly pixel-diff fairness audit across all 6 plates
+    // 1. Run 120-anomaly pixel-diff fairness audit across all 8 plates
     await cdp.send('Page.navigate', { url: `http://127.0.0.1:${httpPort}/` });
     for (let wait = 0; wait < 60; wait += 1) {
       const res = await cdp.send('Runtime.evaluate', {
@@ -248,7 +248,7 @@ async function main() {
           const orig = document.getElementById('canvas-original').getBoundingClientRect();
           const forg = document.getElementById('canvas-forgery').getBoundingClientRect();
           const spine = document.querySelector('.center-spine').getBoundingClientRect();
-          const rail = document.querySelector('.cockpit-rail').getBoundingClientRect();
+          const dock = document.querySelector('.bottom-dock').getBoundingClientRect();
           const issues = [];
           if (doc.scrollWidth > 1280 || doc.scrollHeight > 720) {
             issues.push('Viewport scroll overflow: ' + doc.scrollWidth + 'x' + doc.scrollHeight);
@@ -260,12 +260,14 @@ async function main() {
             issues.push('Top bar overflow: ' + topBar.scrollWidth);
           }
           if (btnMute.getBoundingClientRect().right > 1280) issues.push('btnMute clipped right');
-          if (rail.right > 1280) issues.push('Cockpit rail clipped right: ' + rail.right);
+          if (dock.bottom > 720 + 1) issues.push('Bottom dock clipped bottom: ' + dock.bottom);
+          if (dock.right > 1280 + 1) issues.push('Bottom dock clipped right: ' + dock.right);
           if (hudTimer.getBoundingClientRect().right > 1280) issues.push('hudTimer clipped right');
           if (btnUv.getBoundingClientRect().right > 1280) issues.push('btnUv clipped right');
           if (orig.right > spine.left + 1) issues.push('Canvas A overlaps center spine');
           if (spine.right > forg.left + 1) issues.push('Center spine overlaps Canvas B');
-          if (forg.right > rail.left + 1) issues.push('Canvas B overlaps Cockpit Rail');
+          if (orig.bottom > dock.top + 1) issues.push('Canvas A overlaps Bottom Dock');
+          if (forg.bottom > dock.top + 1) issues.push('Canvas B overlaps Bottom Dock');
           return {
             scrollW: doc.scrollWidth,
             clientW: doc.clientWidth,

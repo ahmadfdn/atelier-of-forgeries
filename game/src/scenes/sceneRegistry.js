@@ -1,36 +1,38 @@
-// Registry of all 8 3D isometric diorama plates across 4 escalating sets (96 clues, 6 types).
+// Declarative registry of all 8 full-bleed illustrated plates (120 verified anomalies, 4 sets, 6 types).
 import { ANOMALY_CATEGORIES } from '../config.js';
 import { plateConservatory } from './plateConservatory.js';
-import { plateBelltower } from './plateBelltower.js';
-import { plateHarborPier } from './plateHarborPier.js';
-import { plateWindmill } from './plateWindmill.js';
-import { plateAlpineStation } from './plateAlpineStation.js';
-import { plateTeaPavilion } from './plateTeaPavilion.js';
+import { plateClockshop } from './plateClockshop.js';
+import { plateVenetianCafe } from './plateVenetianCafe.js';
+import { plateHarborBookshop } from './plateHarborBookshop.js';
+import { plateAlpineExpress } from './plateAlpineExpress.js';
+import { plateKyotoTeahouse } from './plateKyotoTeahouse.js';
 import { plateObservatory } from './plateObservatory.js';
-import { plateVenetianCanal } from './plateVenetianCanal.js';
+import { platePatisserie } from './platePatisserie.js';
 
 export const PLATES = [
   plateConservatory,
-  plateBelltower,
-  plateHarborPier,
-  plateWindmill,
-  plateAlpineStation,
-  plateTeaPavilion,
+  plateClockshop,
+  plateVenetianCafe,
+  plateHarborBookshop,
+  plateAlpineExpress,
+  plateKyotoTeahouse,
   plateObservatory,
-  plateVenetianCanal,
+  platePatisserie,
 ];
 
-export function getPlateById(plateId) {
-  return PLATES.find((p) => p.id === plateId) ?? PLATES[0];
+export function getPlateById(id) {
+  return PLATES.find((p) => p.id === id) ?? PLATES[0];
 }
 
 export function getScopeSummary() {
   const totalAnomalies = PLATES.reduce((sum, p) => sum + p.anomalies.length, 0);
+  const curatedTotal = PLATES.reduce((sum, p) => sum + (p.curatedCount ?? p.anomalies.length), 0);
   const sets = new Set(PLATES.map((p) => p.set)).size;
   return {
     plateCount: PLATES.length,
     totalAnomalies,
-    categories: Object.keys(ANOMALY_CATEGORIES).length,
+    curatedTotal,
     sets,
+    categories: Object.keys(ANOMALY_CATEGORIES).length,
   };
 }

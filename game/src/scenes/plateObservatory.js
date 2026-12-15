@@ -1,123 +1,119 @@
-// Plate VII: Alchemist's Copper Observatory (Set IV · Master · 14 clues · 135s)
+// Plate VII: Alchemist's Star Observatory (Set IV · Master · Curated 15 / Pool 15 · 140s)
 import {
-  applyAtelierPaper, drawBackdrop, drawIsoBox, drawIsoClock, drawIsoCreature,
-  drawIsoCylinder, drawIsoDustMotes, drawIsoGear, drawIsoLantern, drawIsoPlinth, isoProject,
-} from '../engine/isoRenderer.js';
+  A, drawArchedWindow, drawBookshelf, drawChandelier, drawClock, drawCreature, drawFramedArt,
+  drawGear, drawLantern, drawPotionRow, drawRoomShell, drawSignboard, drawTable,
+  drawVase, drawVignettePaper,
+} from '../engine/painterEngine.js';
 
-const P = (wx, wy, wz = 0) => isoProject(wx, wy, wz);
 const ANOMALIES = [
-  { id: 'zenith-stars', x: 130, y: 76, hitRadius: 28, label: 'Zenith Constellation', category: 'count', clue: 'Five golden stars form the upper constellation instead of four.' },
-  { id: 'saturn-orb', x: 396, y: 82, hitRadius: 28, label: 'Ringed Celestial Planet', category: 'reflection', clue: 'The celestial planet ring tilts along the opposite diagonal.' },
-  { id: 'copper-dome', ...P(-1.2, -2.0, 4.9), hitRadius: 30, label: 'Verdigris Dome Crown', category: 'chromatic', clue: 'The copper observatory dome shifts from verdigris teal to burnished bronze.' },
-  { id: 'brass-telescope', ...P(0.8, -0.6, 3.8), hitRadius: 28, label: 'Brass Refractor Lens', category: 'lighting', clue: 'The telescope lens cap is closed instead of glowing sky-blue.' },
-  { id: 'orrery-globe', ...P(-4.2, -2.2, 2.4), hitRadius: 26, label: 'Armillary Orrery Sun', category: 'chromatic', clue: 'The suspended armillary orb shifts from crimson Mars to emerald jade.' },
-  { id: 'potion-vials', ...P(2.8, -3.2, 2.3), hitRadius: 28, label: 'Alchemist Reagent Row', category: 'count', clue: 'Four glowing reagent vials line the terrace shelf instead of three.' },
-  { id: 'wall-astrolabe', ...P(-1.8, -0.6, 2.0), hitRadius: 26, label: 'Tower Astrolabe Dial', category: 'signage', clue: 'The tower astrolabe hands read 3:15 instead of 10:10.' },
-  { id: 'cyan-crystal', ...P(-3.6, 1.2, 1.3), hitRadius: 26, label: 'Quartz Crystal Pedestal', category: 'lighting', clue: 'The crystal prism pedestal glows magenta instead of cyan.' },
-  { id: 'scholar-candles', ...P(3.6, -1.2, 1.6), hitRadius: 26, label: 'Observatory Candelabra', category: 'lighting', clue: 'The east bronze terrace lamp is unlit.' },
-  { id: 'brass-gear-desk', ...P(0.4, 0.8, 0.9), hitRadius: 26, label: 'Desk Armillary Gear', category: 'count', clue: 'Two interlocking brass gears sit on the map table instead of one.' },
-  { id: 'owl-statue', ...P(-1.0, 3.4, 0.6), hitRadius: 26, label: 'Bronze Owl Familiar', category: 'reflection', clue: 'The bronze owl statue faces the opposite terrace edge.' },
-  { id: 'floor-sigil', ...P(1.4, 3.6, 0.1), hitRadius: 28, label: 'Zodiac Floor Medallion', category: 'chromatic', clue: 'The inlaid stone zodiac ring shifts from gold to indigo.' },
-  { id: 'spiral-pillar', ...P(4.0, 2.2, 0.9), hitRadius: 26, label: 'Sundial Obelisk Cap', category: 'architecture', clue: 'The east sundial pillar cap is missing its golden sphere.' },
-  { id: 'scroll-chest', ...P(-3.2, 3.8, 0.5), hitRadius: 26, label: 'Star Chart Chest', category: 'chromatic', clue: 'The star chart chest clasp switches from gold to crimson.' },
+  A('ringed-planet', 300, 102, 28, 'Dome Slit Planet', 'chromatic', 'The ringed gas giant visible through the dome shifts from amber gold to cyan.'),
+  A('astro-clock', 102, 92, 28, 'Zodiac Brass Clock', 'signage', 'The observatory wall clock reads 3:15 instead of 11:05.'),
+  A('east-chandelier', 492, 84, 28, 'Copper Star Chandelier', 'lighting', 'Only two candles burn on the east copper chandelier instead of three.'),
+  A('planet-chart', 102, 204, 28, 'Framed Planetary Map', 'chromatic', 'The framed planetary chart swaps its amber orb for crimson.'),
+  A('wall-gears', 496, 196, 28, 'Dome Drive Cogwheels', 'count', 'Three brass dome drive gears interlock on the right wall instead of two.'),
+  A('sill-owl', 214, 256, 28, 'Observatory Owl', 'reflection', 'The perched astronomer owl shifts its eyes from amber to glacier blue.'),
+  A('observatory-sign', 396, 274, 28, 'Copper Guild Plaque', 'signage', 'The observatory brass plaque reads NOVA instead of ASTRA.'),
+  A('alembic-vials', 108, 368, 28, 'Luminescent Elixir Vials', 'count', 'Four glowing elixir flasks stand on the west table instead of three.'),
+  A('telescope-lens', 344, 356, 30, 'Brass Refractor Lens', 'lighting', 'The giant brass telescope objective lens glows emerald instead of sapphire.'),
+  A('desk-lantern', 496, 356, 28, 'Star-Chart Desk Lamp', 'lighting', 'The brass star-chart desk lamp on the right is extinguished.'),
+  A('crystal-urn', 198, 382, 26, 'Alchemist Crystal Urn', 'chromatic', 'The glazed alchemist vessel changes from amethyst purple to ruby red.'),
+  A('floor-cat', 124, 496, 28, 'Astrologer Familiar Cat', 'reflection', 'The dark familiar cat on the zodiac rug faces the opposite direction.'),
+  A('zodiac-star', 300, 504, 28, 'Compass Rose Medallion', 'chromatic', 'The inlaid floor compass star shifts from gold to violet.'),
+  A('floor-gear', 486, 498, 28, 'Astrolabe Floor Ring', 'architecture', 'The spare brass astrolabe wheel on the floor shifts from gold to turquoise.'),
+  A('dome-lantern', 396, 112, 28, 'Dome Arch Sconce', 'lighting', 'The suspended dome arch lantern shifts from warm gold to cyan.'),
 ];
 
 export const plateObservatory = {
   id: 'observatory',
   index: 7,
   set: 'Set IV',
-  title: "Alchemist's Copper Observatory",
-  subtitle: 'Celestial Dome Terrace · Starlight',
+  title: "Alchemist's Star Observatory",
+  subtitle: 'Copper Dome Celestial Study · Starlight',
   difficulty: 'Master',
-  timeLimitSec: 135,
+  curatedCount: 15,
+  timeLimitSec: 140,
   seed: 707,
   anomalies: ANOMALIES,
-  render(ctx, w, h, variant) {
-    const diff = (id) => variant === 'forgery' && id;
-    drawBackdrop(ctx, w, h, {
-      skyTop: '#0b0e26', skyMid: '#181e4a', skyBot: '#292e6b',
-      stars: 60, clouds: 'rgba(45,212,191,0.12)', hills: 'rgba(12,14,34,0.65)', seed: this.seed,
+  render(ctx, w, h, variant, activeIds = null) {
+    const diff = (id) => variant === 'forgery' && (!activeIds || activeIds.has(id));
+    drawRoomShell(ctx, w, h, {
+      ceilH: 42, floorY: 396, wallTop: '#1d1638', wallBot: '#2d2252', wallPattern: 'brick',
+      brickCol: 'rgba(255,230,170,0.08)', wainscot: '#3a251c', wainscotH: 84, trim: '#c88446',
+      ceilCol: '#140e26', floorTop: '#4a3022', floorBot: '#291911',
+      rug: { x: 146, y: 446, w: 308, h: 112, col: '#2e1a4d', border: '#d4a64a' },
     });
 
-    // Zenith Constellation (Anomaly 1: 4 vs 5 stars)
-    const cStars = [[104, 82], [124, 62], [148, 72], [134, 94]];
-    if (diff('zenith-stars')) cStars.push([112, 100]);
-    ctx.save(); ctx.strokeStyle = 'rgba(253,230,138,0.4)'; ctx.lineWidth = 1.2;
-    ctx.beginPath(); cStars.forEach(([sx, sy], i) => (i === 0 ? ctx.moveTo(sx, sy) : ctx.lineTo(sx, sy))); ctx.stroke();
-    ctx.fillStyle = '#fef08a';
-    for (const [sx, sy] of cStars) { ctx.beginPath(); ctx.arc(sx, sy, 3.2, 0, Math.PI * 2); ctx.fill(); }
+    // Grand Open Dome Arch looking into deep space (Anomaly 1: Ringed Planet)
+    drawArchedWindow(ctx, 186, 48, 228, 214, {
+      frame: '#8c5228', sill: '#5c3820', cols: 2, rows: 3,
+      sky: { top: '#09071a', mid: '#17113b', bot: '#291d5c', stars: 64, seed: 707 },
+      beam: 'rgba(167,139,250,0.14)',
+    });
+    // Ringed Gas Giant inside dome window
+    ctx.save(); ctx.translate(300, 102);
+    ctx.fillStyle = diff('ringed-planet') ? '#38bdf8' : '#f59e0b'; ctx.strokeStyle = '#241710'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.ellipse(0, 0, 26, 7, -0.28, 0, Math.PI * 2); ctx.stroke();
     ctx.restore();
 
-    // Ringed Celestial Planet (Anomaly 2: tilt)
-    ctx.save(); ctx.translate(396, 82);
-    ctx.fillStyle = '#eab308'; ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI * 2); ctx.fill();
-    ctx.rotate(diff('saturn-orb') ? -0.45 : 0.45);
-    ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.ellipse(0, 0, 24, 6, 0, 0, Math.PI * 2); ctx.stroke();
-    ctx.restore();
+    // Bookshelves flanking walls
+    drawBookshelf(ctx, 24, 256, 134, 140, { wood: '#4a2b18', rows: 3, seed: 708 });
+    drawBookshelf(ctx, 442, 256, 134, 140, { wood: '#4a2b18', rows: 3, seed: 709 });
 
-    drawIsoPlinth(ctx, 10, 10, 1.4, '#3b4269', '#252a45', '#171a2e', 'rgba(148,163,184,0.2)');
-
-    // Main Observatory Stone Cylinder + Verdigris Dome (Anomaly 3)
-    drawIsoCylinder(ctx, -1.2, -2.0, 0, 36, 3.4, { top: '#475569', light: '#64748b', dark: '#334155' });
-    const domeBase = P(-1.2, -2.0, 3.4);
-    ctx.save();
-    ctx.fillStyle = diff('copper-dome') ? '#b45309' : '#2a9d8f'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.arc(domeBase.x, domeBase.y, 38, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.restore();
-
-    // Brass Refractor Telescope (Anomaly 4: lens glow vs closed cap)
-    const tb = P(0.8, -0.6, 3.8);
-    ctx.save(); ctx.translate(tb.x, tb.y); ctx.rotate(-0.32);
-    ctx.fillStyle = '#d4a64a'; ctx.strokeStyle = '#231914'; ctx.lineWidth = 1.4;
-    ctx.fillRect(-26, -6, 40, 12); ctx.strokeRect(-26, -6, 40, 12);
-    ctx.fillStyle = diff('brass-telescope') ? '#5c3a21' : '#38bdf8';
-    ctx.fillRect(14, -7, 6, 14); ctx.strokeRect(14, -7, 6, 14);
-    ctx.restore();
-
-    // Wall Astrolabe Clock (Anomaly 7)
-    drawIsoClock(ctx, -1.8, -0.6, 2.0, 11, diff('wall-astrolabe') ? 90 : 300, diff('wall-astrolabe') ? 90 : 60, '#d4a64a', '#1e293b');
-
-    // Armillary Orrery Pedestal (Anomaly 5)
-    drawIsoCylinder(ctx, -4.2, -2.2, 0, 9, 1.5, { top: '#d4a64a', light: '#64748b', dark: '#334155' });
-    const orb = P(-4.2, -2.2, 2.4);
-    ctx.save(); ctx.fillStyle = diff('orrery-globe') ? '#10b981' : '#e11d48'; ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.arc(orb.x, orb.y, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
-
-    // Reagent Shelf + Glowing Vials (Anomaly 6: 3 vs 4)
-    drawIsoBox(ctx, 1.6, -4.0, 0, 2.6, 1.4, 1.6, { top: '#78502d', left: '#5c381f', right: '#3d2412', shadow: true });
-    const vialCols = diff('potion-vials') ? ['#38bdf8', '#f59e0b', '#10b981', '#ec4899'] : ['#38bdf8', '#f59e0b', '#10b981'];
-    vialCols.forEach((vc, i) => {
-      drawIsoCylinder(ctx, 2.0 + i * 0.55, -3.2, 1.6, 4, 0.7, { top: vc, light: vc, dark: '#1e293b' });
+    // Anomaly 2: Zodiac Clock + Anomaly 3: Chandelier + Anomaly 15: Dome Arch Sconce
+    drawClock(ctx, 102, 92, 24, diff('astro-clock') ? 95 : 330, diff('astro-clock') ? 90 : 30, { rim: '#c88446' });
+    drawChandelier(ctx, 492, 84, 52, 3, diff('east-chandelier') ? 2 : 3, { metal: '#c88446' });
+    drawLantern(ctx, 396, 112, 0.9, {
+      chain: true, round: true, lit: true,
+      body: diff('dome-lantern') ? '#38bdf8' : '#fde047',
+      glow: diff('dome-lantern') ? 'rgba(56,189,248,0.7)' : 'rgba(253,224,71,0.7)',
     });
 
-    // Quartz Crystal Pedestal (Anomaly 8: cyan vs magenta)
-    drawIsoBox(ctx, -4.0, 0.8, 0, 1.0, 1.0, 0.8, { top: '#64748b', left: '#475569', right: '#334155', shadow: true });
-    const cp = P(-3.6, 1.2, 1.3), cCol = diff('cyan-crystal') ? '#ec4899' : '#22d3ee';
-    ctx.save(); ctx.fillStyle = cCol; ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 1.2;
-    ctx.beginPath(); ctx.moveTo(cp.x, cp.y - 14); ctx.lineTo(cp.x + 8, cp.y); ctx.lineTo(cp.x, cp.y + 8); ctx.lineTo(cp.x - 8, cp.y); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+    // Anomaly 4: Framed Planet Map + Anomaly 5: Dome Gears
+    drawFramedArt(ctx, 74, 174, 56, 60, 'planet', { accent: diff('planet-chart') ? '#ef4444' : '#f59e0b' });
+    drawGear(ctx, 486, 200, 18, 10, '#c88446');
+    drawGear(ctx, 514, 190, 12, 8, '#d4a64a');
+    if (diff('wall-gears')) drawGear(ctx, 494, 174, 10, 8, '#fde047');
 
-    // East Lantern (Anomaly 9) & Map Table Gears (Anomaly 10)
-    drawIsoLantern(ctx, 3.6, -1.2, 0, 1.0, '#d4a64a', '#fde047', !diff('scholar-candles'), true);
-    drawIsoBox(ctx, -0.2, 0.2, 0, 1.6, 1.2, 0.7, { top: '#8b5a34', left: '#5c381f', right: '#3a2313', shadow: true });
-    drawIsoGear(ctx, 0.3, 0.8, 0.9, 9, 7, '#d4a64a');
-    if (diff('brass-gear-desk')) drawIsoGear(ctx, 0.9, 0.8, 0.9, 7, 6, '#fde047');
+    // Anomaly 6: Owl + Anomaly 7: Plaque
+    drawCreature(ctx, 214, 256, 'owl', '#6b4f3a', diff('sill-owl'), 1.05);
+    drawSignboard(ctx, 358, 262, 76, 24, diff('observatory-sign') ? 'NOVA' : 'ASTRA', '#1d1638', '#fde68a');
 
-    // Bronze Owl (Anomaly 11), Floor Sigil (Anomaly 12), Obelisk (Anomaly 13) & Star Chest (Anomaly 14)
-    drawIsoCreature(ctx, -1.0, 3.4, 0.6, 'owl', '#2d7b6f', diff('owl-statue'));
-    const fp = P(1.4, 3.6, 0.1);
-    ctx.save(); ctx.strokeStyle = diff('floor-sigil') ? '#6366f1' : '#fbbf24'; ctx.lineWidth = 2.6;
-    ctx.beginPath(); ctx.ellipse(fp.x, fp.y, 18, 9, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+    // West Alchemist Table + Anomaly 8 (Elixirs) + Anomaly 11 (Crystal Urn)
+    drawTable(ctx, 54, 386, 184, 62, { top: '#5c341d', cloth: '#3b1f5e' });
+    const elixirs = ['#38bdf8', '#a855f7', '#f59e0b'];
+    if (diff('alembic-vials')) elixirs.push('#22c55e');
+    drawPotionRow(ctx, 88, 374, elixirs);
+    drawVase(ctx, 198, 376, 0.88, diff('crystal-urn') ? '#dc2626' : '#9333ea', '#fde68a');
 
-    drawIsoCylinder(ctx, 4.0, 2.2, 0, 7, 1.2, { top: '#94a3b8', light: '#64748b', dark: '#334155' });
-    if (!diff('spiral-pillar')) {
-      const ob = P(4.0, 2.2, 1.35);
-      ctx.save(); ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(ob.x, ob.y, 6, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    // Central Giant Brass Refractor Telescope (Anomaly 9: Objective Lens)
+    ctx.save(); ctx.translate(304, 376);
+    ctx.strokeStyle = '#3b2416'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(0, 10); ctx.lineTo(-28, 62); ctx.moveTo(0, 10); ctx.lineTo(28, 62); ctx.moveTo(0, 10); ctx.lineTo(0, 64); ctx.stroke();
+    ctx.rotate(-0.45);
+    ctx.fillStyle = '#c88446'; ctx.strokeStyle = '#241710'; ctx.lineWidth = 1.6;
+    ctx.fillRect(-48, -12, 96, 24); ctx.strokeRect(-48, -12, 96, 24);
+    ctx.fillStyle = '#eab308'; ctx.fillRect(28, -15, 18, 30); ctx.strokeRect(28, -15, 18, 30);
+    const lCol = diff('telescope-lens') ? '#10b981' : '#38bdf8';
+    ctx.fillStyle = lCol; ctx.beginPath(); ctx.ellipse(46, 0, 6, 13, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+
+    // East Star-Chart Table + Anomaly 10 (Lamp)
+    drawTable(ctx, 412, 386, 146, 62, { top: '#5c341d', cloth: '#1e3a5f' });
+    drawLantern(ctx, 496, 356, 0.95, { lit: !diff('desk-lantern'), body: '#fbbf24', cap: '#9a3412' });
+
+    // Foreground Rug: Anomaly 12 (Cat) + Anomaly 13 (Zodiac Star) + Anomaly 14 (Astrolabe)
+    drawCreature(ctx, 124, 496, 'cat', '#312e81', diff('floor-cat'), 1.15);
+    ctx.save(); ctx.translate(300, 504);
+    ctx.fillStyle = diff('zodiac-star') ? '#a855f7' : '#facc15'; ctx.strokeStyle = '#241710'; ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4, r = i % 2 === 0 ? 18 : 7;
+      if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r); else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
     }
-    drawIsoBox(ctx, -3.6, 3.4, 0, 1.0, 0.8, 0.6, {
-      top: diff('scroll-chest') ? '#be123c' : '#eab308', left: '#5c381f', right: '#3a2313', shadow: true,
-    });
+    ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+    drawGear(ctx, 486, 498, 18, 10, diff('floor-gear') ? '#14b8a6' : '#eab308');
 
-    drawIsoDustMotes(ctx, 80, 60, 360, 340, 24, '#bae6fd', this.seed + 17);
-    applyAtelierPaper(ctx, w, h, this.seed, 0.2);
+    drawVignettePaper(ctx, w, h, this.seed, 0.2);
   },
 };

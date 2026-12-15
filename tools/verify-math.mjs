@@ -1,17 +1,22 @@
-// Verifies scope counts (8 plates, 96 anomalies, 6 types), geometry spacing, miss forensics, and ledger math.
+// Verifies scope counts (8 plates, 120 anomalies, 4 sets, 6 types), geometry spacing, Daily Seed, miss forensics, and ledger math.
 import assert from 'node:assert/strict';
-import { computeScoreBreakdown, evaluateInspectionClick } from '../game/src/engine/diffEngine.js';
+import { applyBlinkPulse, computeScoreBreakdown, evaluateInspectionClick, selectActiveAnomalies } from '../game/src/engine/diffEngine.js';
 import { PLATES, getScopeSummary } from '../game/src/scenes/sceneRegistry.js';
 import { PLATE_HEIGHT, PLATE_WIDTH } from '../game/src/config.js';
 
 const scope = getScopeSummary();
-assert.equal(scope.plateCount, 8, 'Expected 8 diorama plates');
-assert.equal(scope.totalAnomalies, 96, 'Expected 96 total anomalies');
+assert.equal(scope.plateCount, 8, 'Expected 8 full-bleed plates');
+assert.equal(scope.totalAnomalies, 120, 'Expected 120 total handcrafted anomalies');
 assert.equal(scope.categories, 6, 'Expected 6 anomaly categories');
 assert.equal(scope.sets, 4, 'Expected 4 escalating sets');
 
 for (const plate of PLATES) {
-  assert.ok(plate.anomalies.length >= 10, `${plate.id} has fewer than 10 anomalies`);
+  assert.equal(plate.anomalies.length, 15, `${plate.id} expected 15 anomalies`);
+  const dailyA = selectActiveAnomalies(plate, 'daily', '2026-12-15');
+  const dailyB = selectActiveAnomalies(plate, 'daily', '2026-12-15');
+  assert.equal(dailyA.length, 10, `${plate.id} daily seed should pick 10 clues`);
+  assert.deepEqual(dailyA.map((x) => x.id), dailyB.map((x) => x.id), `${plate.id} daily seed must be deterministic`);
+
   for (let i = 0; i < plate.anomalies.length; i++) {
     const a = plate.anomalies[i];
     assert.ok(a.x >= 44 && a.x <= PLATE_WIDTH - 44, `${plate.id}:${a.id} x out of bounds: ${a.x}`);
@@ -26,21 +31,21 @@ for (const plate of PLATES) {
 }
 
 const plate = PLATES[0];
+const activeAnomalies = selectActiveAnomalies(plate, 'curated');
 const foundIds = new Set();
 const finds = [];
-let streak = 0;
-let maxStreak = 0;
+let streak = 0, maxStreak = 0;
 
-for (let i = 0; i < plate.anomalies.length; i++) {
+for (let i = 0; i < activeAnomalies.length; i++) {
   if (i === 5) {
-    const miss = evaluateInspectionClick(plate, foundIds, 185, 195, streak);
+    const miss = evaluateInspectionClick(activeAnomalies, foundIds, 296, 300, streak);
     assert.equal(miss.hit, false);
     assert.ok(miss.nearestDistancePx > 0);
     assert.equal(miss.regionDeltaPct, 0);
     streak = 0;
   }
-  const a = plate.anomalies[i];
-  const hit = evaluateInspectionClick(plate, foundIds, a.x, a.y, streak);
+  const a = activeAnomalies[i];
+  const hit = evaluateInspectionClick(activeAnomalies, foundIds, a.x, a.y, streak);
   assert.equal(hit.hit, true);
   foundIds.add(a.id);
   streak = hit.nextStreak;
@@ -48,7 +53,12 @@ for (let i = 0; i < plate.anomalies.length; i++) {
   finds.push({ id: a.id, basePoints: hit.basePoints, streakBonus: hit.streakBonus, pointsEarned: hit.pointsEarned });
 }
 
-const victoryBreakdown = computeScoreBreakdown({ plate, finds, timeLeftSec: 40, missCount: 1, hintsUsed: 1, maxStreak });
+const simState = { plate, activeAnomalies, finds, timeLeftSec: 42, missCount: 1, hintsUsed: 1, blinksUsed: 0, maxStreak };
+applyBlinkPulse(simState);
+assert.equal(simState.timeLeftSec, 40);
+assert.equal(simState.blinksUsed, 1);
+
+const victoryBreakdown = computeScoreBreakdown(simState);
 const expectedTotal =
   victoryBreakdown.baseFindPoints +
   victoryBreakdown.streakBonusPoints +
