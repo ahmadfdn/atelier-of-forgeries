@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Atelier of Forgeries — Curator Spot-the-Difference</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="app" class="atelier-shell">
+    <header class="top-bar">
+      <div class="brand-cluster">
+        <div class="brand-seal" aria-hidden="true">AF</div>
+        <div class="brand-titles">
+          <h1>ATELIER OF FORGERIES</h1>
+          <p id="plate-subtitle" class="plate-pill">PLATE I · SUNLIT BOTANICAL GLASSHOUSE · APPRENTICE</p>
+        </div>
+      </div>
+
+      <div id="rule-banner" class="rule-banner">
+        CANDLELIGHT DECAY: Wax dims frame · Miss -8s · ×3 Streak +5s Wax · [H] Hint
+      </div>
+
+      <div class="header-actions">
+        <span id="scope-strip" class="scope-strip">6 PLATES · 60 CLUES · 4 TYPES</span>
+        <button id="btn-atlas" type="button" class="btn-wood">Casebook <kbd>A</kbd></button>
+        <button id="btn-reset" type="button" class="btn-wood">Reset <kbd>R</kbd></button>
+        <button id="btn-mute" type="button" class="btn-wood" aria-pressed="false">Audio <kbd>M</kbd></button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section id="bench-stage" class="bench-stage" aria-label="Side by side inspection plates">
+        <div class="plate-frame">
+          <div class="plate-caption">
+            <span class="plate-tag">ORIGINAL · PLATE A</span>
+            <span id="loupe-readout-a" class="coord-chip">LOUPE 1.8×</span>
+          </div>
+          <canvas id="canvas-original" width="520" height="560" aria-label="Original artwork plate"></canvas>
+        </div>
+
+        <div class="center-spine" aria-hidden="true">
+          <div class="spine-counter">
+            <span id="spine-remaining" class="spine-num">8</span>
+            <span class="spine-label">LEFT</span>
+          </div>
+          <div class="spine-divider"></div>
+          <div id="spine-streak" class="spine-streak">×0</div>
+        </div>
+
+        <div class="plate-frame">
+          <div class="plate-caption">
+            <span class="plate-tag tag-forgery">SUSPECT FORGERY · PLATE B</span>
+            <span id="loupe-readout-b" class="coord-chip">SYNCED</span>
+          </div>
+          <canvas id="canvas-forgery" width="520" height="560" aria-label="Suspect forgery plate"></canvas>
+        </div>
+      </section>
+
+      <aside class="cockpit-rail" aria-label="Curator inspection cockpit">
+        <section class="rail-card counter-card">
+          <div class="counter-hero">
+            <div>
+              <div id="hud-remaining" class="big-remaining">8 LEFT</div>
+              <div id="hud-progress" class="sub-progress">0 / 8 FOUND · 0 PTS</div>
+            </div>
+            <div id="hud-accuracy" class="acc-pill">100% ACC</div>
+          </div>
+          <div id="seal-pips" class="seal-pips" aria-label="Anomaly seal tracker"></div>
+        </section>
+
+        <section id="candle-card" class="rail-card candle-card">
+          <div class="candle-row">
+            <svg class="candle-svg" viewBox="0 0 44 64" width="40" height="58" aria-hidden="true">
+              <ellipse cx="22" cy="58" rx="16" ry="4" fill="#c89b44" stroke="#1c120c" stroke-width="1.5" />
+              <rect x="13" y="20" width="18" height="36" rx="2" fill="#2c1d13" opacity="0.55" />
+              <rect id="candle-wax-rect" x="13" y="22" width="18" height="34" rx="2" fill="#f6ebd2" stroke="#1c120c" stroke-width="1.4" />
+              <line id="candle-wick" x1="22" y1="16" x2="22" y2="22" stroke="#1c120c" stroke-width="2" />
+              <ellipse id="candle-flame-outer" cx="22" cy="11" rx="5.5" ry="9" fill="#f59e0b" opacity="0.88" />
+              <ellipse id="candle-flame-inner" cx="22" cy="12" rx="2.6" ry="5" fill="#fef08a" />
+            </svg>
+            <div class="candle-metrics">
+              <div class="candle-head">
+                <span>CANDLE WAX</span>
+                <strong id="hud-timer">01:45</strong>
+              </div>
+              <div class="wax-track">
+                <div id="wax-bar" class="wax-bar" style="width: 100%"></div>
+              </div>
+              <div id="wax-forecast" class="forecast-line">
+                STREAK ×0 → ×3 (+5s) · MISS (-8s)
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="rail-card tools-card">
+          <div class="tools-grid">
+            <button id="btn-hint" type="button" class="tool-btn tool-hint">Hint <span id="hint-count">(3)</span> <kbd>H</kbd></button>
+            <button id="btn-loupe" type="button" class="tool-btn active" aria-pressed="true">Loupe <kbd>Z</kbd></button>
+            <button id="btn-uv" type="button" class="tool-btn" aria-pressed="false">UV <kbd>L</kbd></button>
+          </div>
+        </section>
+
+        <section id="forensics-box" class="rail-card forensics-card">
+          <div class="card-heading">
+            <span id="forensics-title">INSPECTION BRIEF</span>
+            <span id="forensics-badge" class="badge-chip">READY</span>
+          </div>
+          <p id="forensics-body" class="forensics-body">
+            Inspect both plates with the synced 1.8× brass loupe. Stamp anomalies on either frame.
+          </p>
+        </section>
+
+        <section class="rail-card ledger-feed-card">
+          <div class="card-heading">
+            <span>STAMPED CLUES</span>
+            <span id="finds-count-chip" class="badge-chip">0 STAMPED</span>
+          </div>
+          <ul id="finds-list" class="finds-list"></ul>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="bottom-bar">
+      <span>Mouse: Hover Synced Loupe &amp; Click to Stamp</span>
+      <span>Keyboard: <kbd>Arrows</kbd> Move · <kbd>Enter</kbd> Stamp · <kbd>H</kbd> Hint · <kbd>Z</kbd> Loupe · <kbd>L</kbd> UV · <kbd>A</kbd> Casebook · <kbd>Space</kbd> Pause</span>
+      <span id="status-live" role="status" aria-live="polite" class="status-live">Inspection ready.</span>
+    </footer>
+  </div>
+
+  <!-- Casebook Atlas Dialog -->
+  <dialog id="atlas-dialog" class="modal-dialog atlas-dialog" closedby="any" aria-labelledby="atlas-title">
+    <div class="modal-header">
+      <div>
+        <h1 id="atlas-title">CURATOR'S CASEBOOK ATLAS</h1>
+        <p id="atlas-subtitle" class="modal-sub">6 Handcrafted Diorama Plates · 60 Total Anomalies · Select a case to inspect</p>
+      </div>
+      <form method="dialog">
+        <button type="submit" class="btn-wood" autofocus>Close <kbd>Esc</kbd></button>
+      </form>
+    </div>
+    <div id="atlas-grid" class="atlas-grid"></div>
+    <div id="atlas-taxonomy" class="atlas-taxonomy"></div>
+  </dialog>
+
+  <!-- Chronicle Ledger End-of-Run Dialog -->
+  <dialog id="chronicle-dialog" class="modal-dialog chronicle-dialog" closedby="closerequest" aria-labelledby="chronicle-title">
+    <div class="modal-header">
+      <div>
+        <h1 id="chronicle-title">INSPECTOR'S CHRONICLE LEDGER</h1>
+        <p id="chronicle-subtitle" class="modal-sub">Plate I · Sunlit Botanical Glasshouse</p>
+      </div>
+      <div id="chronicle-grade" class="grade-seal">S</div>
+    </div>
+
+    <div class="chronicle-body">
+      <div class="chart-panel">
+        <div class="panel-title">DISCOVERY SPLIT TIMINGS (SECONDS PER ANOMALY)</div>
+        <svg id="chronicle-chart" class="chronicle-chart" viewBox="0 0 440 175" aria-label="Discovery split timing bar chart"></svg>
+      </div>
+
+      <div class="audit-panel">
+        <div class="panel-title">RECONCILED SCORE AUDIT</div>
+        <table class="audit-table">
+          <tbody id="chronicle-audit-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="chronicle-footer">
+      <button id="btn-chronicle-atlas" type="button" class="btn-wood">Open Casebook</button>
+      <button id="btn-chronicle-replay" type="button" class="btn-wood">Replay Plate</button>
+      <button id="btn-chronicle-next" type="button" class="btn-gold">Inspect Next Plate →</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
