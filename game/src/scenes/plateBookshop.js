@@ -1,7 +1,7 @@
 // Plate III: Harbor Lantern Bookshop (Journeyman - 10 anomalies - 115s)
 import {
-  INK, applyPaperFinish, drawBookStack, drawGlassBottle, drawGradientRect,
-  drawLantern, drawRug, drawSoftShadow, drawWoodPlanks, drawWoodShelf, roundRectPath,
+  INK, applyPaperFinish, drawBookStack, drawCloudBank, drawDustMotes, drawGlassBottle, drawGradientRect,
+  drawLantern, drawOpenJournal, drawRug, drawSoftShadow, drawWoodPlanks, drawWoodShelf, roundRectPath,
 } from '../engine/artPrimitives.js';
 
 export const plateBookshop = {
@@ -28,10 +28,16 @@ export const plateBookshop = {
   render(ctx, w, h, variant) {
     const diff = (id) => variant === 'forgery' && id;
     drawGradientRect(ctx, 0, 0, w, 420, '#eadbc8', '#cbb59b');
+    for (let x = 26; x < w; x += 38) {
+      ctx.fillStyle = 'rgba(120,82,48,0.05)'; ctx.fillRect(x, 0, 14, 420);
+    }
     drawWoodPlanks(ctx, 0, 420, w, h - 420, '#9c6e47', '#6c4728', this.seed, 5);
     ctx.save(); roundRectPath(ctx, 184, 86, 152, 168, 6); ctx.clip();
     drawGradientRect(ctx, 184, 86, 152, 92, '#3d5a80', '#ee6c4d');
+    drawCloudBank(ctx, 186, 94, 148, 36, 'rgba(254,215,170,0.45)', this.seed + 4);
     drawGradientRect(ctx, 184, 178, 152, 76, '#2a9d8f', '#1d4e5f');
+    ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 1.2;
+    for (const wy of [224, 240]) { ctx.beginPath(); ctx.moveTo(196, wy); ctx.lineTo(324, wy); ctx.stroke(); }
     ctx.fillStyle = '#334155'; ctx.fillRect(190, 192, 52, 12);
     ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = INK; ctx.lineWidth = 1.4;
     ctx.beginPath(); ctx.moveTo(212, 192); ctx.lineTo(216, 134); ctx.lineTo(228, 134); ctx.lineTo(232, 192); ctx.closePath(); ctx.fill(); ctx.stroke();
@@ -107,6 +113,8 @@ export const plateBookshop = {
     if (!diff('counter-bell')) { ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(320, 407, 3.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
     ctx.restore();
     drawRug(ctx, 256, 504, 118, 28, '#8c2d2d', '#e9c46a', diff('rug-medallion') ? '#0d9488' : '#eab308');
+    drawOpenJournal(ctx, 252, 448, 42, 20, '#5c381f');
+    drawDustMotes(ctx, 170, 90, 180, 180, 14, '#fef3c7', this.seed + 9);
     applyPaperFinish(ctx, w, h, this.seed, 0.18);
   },
 };

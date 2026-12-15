@@ -1,5 +1,5 @@
 // Plate VI: Sunken Porcelain Tea Pavilion (Grandmaster - 11 anomalies - 120s)
-import { INK, applyPaperFinish, drawGradientRect, drawSoftShadow, drawTeaCup, roundRectPath } from '../engine/artPrimitives.js';
+import { INK, applyPaperFinish, drawCloudBank, drawDistantLandscape, drawDustMotes, drawGradientRect, drawSoftShadow, drawTeaCup, roundRectPath } from '../engine/artPrimitives.js';
 
 export const plateTeaPavilion = {
   id: 'teapavilion',
@@ -26,6 +26,8 @@ export const plateTeaPavilion = {
   render(ctx, w, h, variant) {
     const diff = (id) => variant === 'forgery' && id;
     drawGradientRect(ctx, 0, 0, w, 390, '#dcebe2', '#9ac5b0');
+    drawCloudBank(ctx, 40, 42, 440, 50, 'rgba(255,255,255,0.45)', this.seed + 3);
+    drawDistantLandscape(ctx, 0, 140, w, 140, 'mountains');
     ctx.strokeStyle = 'rgba(45,106,79,0.35)'; ctx.lineWidth = 7;
     for (const bx of [52, 74, 444, 470]) { ctx.beginPath(); ctx.moveTo(bx, 0); ctx.lineTo(bx + 6, 390); ctx.stroke(); }
     drawGradientRect(ctx, 18, 0, 26, 405, '#c83e37', '#8c1d18', 1.8);
@@ -107,6 +109,7 @@ export const plateTeaPavilion = {
     ctx.beginPath(); ctx.moveTo(22, 0); ctx.lineTo(36, -10); ctx.lineTo(36, 10); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(-14, -3, 2, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
+    drawDustMotes(ctx, 60, 60, 400, 260, 16, '#fbcfe8', this.seed + 14);
     applyPaperFinish(ctx, w, h, this.seed, 0.18);
   },
 };

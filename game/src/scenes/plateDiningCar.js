@@ -1,5 +1,5 @@
 // Plate IV: Grand Orient Dining Car (Inspector - 10 anomalies - 110s)
-import { INK, applyPaperFinish, drawCandleStick, drawGradientRect, drawSoftShadow, drawWoodPlanks, roundRectPath } from '../engine/artPrimitives.js';
+import { INK, applyPaperFinish, drawCandleStick, drawCloudBank, drawDustMotes, drawGradientRect, drawSoftShadow, drawWoodPlanks, roundRectPath } from '../engine/artPrimitives.js';
 
 export const plateDiningCar = {
   id: 'diningcar',
@@ -25,10 +25,13 @@ export const plateDiningCar = {
   render(ctx, w, h, variant) {
     const diff = (id) => variant === 'forgery' && id;
     drawGradientRect(ctx, 0, 0, w, 405, '#4b1f1b', '#2c1210');
+    ctx.strokeStyle = 'rgba(212,166,74,0.22)'; ctx.lineWidth = 2;
+    for (const px of [36, 150, 370, 484]) { ctx.beginPath(); ctx.moveTo(px, 96); ctx.lineTo(px, 405); ctx.stroke(); }
     ctx.strokeStyle = '#c89b44'; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(0, 96); ctx.quadraticCurveTo(260, 12, 520, 96); ctx.stroke();
     ctx.save(); roundRectPath(ctx, 174, 86, 172, 166, 14); ctx.clip();
     drawGradientRect(ctx, 174, 86, 172, 166, '#0f172a', '#1e3a5f');
+    drawCloudBank(ctx, 178, 100, 160, 40, 'rgba(148,163,184,0.2)', this.seed + 3);
     ctx.fillStyle = '#e2e8f0';
     for (const [sx, sy] of [[192, 110], [234, 102], [292, 108], [326, 124]]) { ctx.beginPath(); ctx.arc(sx, sy, 1.5, 0, Math.PI * 2); ctx.fill(); }
     ctx.fillStyle = '#fef3c7'; ctx.beginPath(); ctx.arc(diff('snow-moon') ? 286 : 234, 124, 15, 0, Math.PI * 2); ctx.fill();
@@ -94,6 +97,7 @@ export const plateDiningCar = {
       ctx.beginPath(); ctx.moveTo(260, dy - dh * 0.5); ctx.lineTo(260 + dw * 0.5, dy); ctx.lineTo(260, dy + dh * 0.5); ctx.lineTo(260 - dw * 0.5, dy); ctx.closePath(); ctx.fill(); ctx.stroke();
     }
     ctx.restore();
+    drawDustMotes(ctx, 120, 220, 280, 150, 14, '#fde68a', this.seed + 8);
     applyPaperFinish(ctx, w, h, this.seed, 0.22);
   },
 };

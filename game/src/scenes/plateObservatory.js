@@ -1,5 +1,5 @@
 // Plate V: Alchemist's Rooftop Observatory (Master - 11 anomalies - 115s)
-import { INK, applyPaperFinish, drawCandleStick, drawGlassBottle, drawGradientRect, drawSoftShadow, drawWoodPlanks, drawWoodShelf, roundRectPath } from '../engine/artPrimitives.js';
+import { INK, applyPaperFinish, drawBrassGear, drawCandleStick, drawDustMotes, drawGlassBottle, drawGradientRect, drawOpenJournal, drawSoftShadow, drawWoodPlanks, drawWoodShelf, roundRectPath } from '../engine/artPrimitives.js';
 
 export const plateObservatory = {
   id: 'observatory',
@@ -28,8 +28,13 @@ export const plateObservatory = {
     drawGradientRect(ctx, 0, 0, w, 404, '#1b2042', '#10132b');
     ctx.strokeStyle = '#2d6a62'; ctx.lineWidth = 4;
     for (const rx of [68, 174, 346, 452]) { ctx.beginPath(); ctx.moveTo(rx, 0); ctx.quadraticCurveTo(260, 48, rx, 404); ctx.stroke(); }
+    drawBrassGear(ctx, 172, 224, 14, 8, '#946b3c');
+    drawBrassGear(ctx, 344, 224, 14, 8, '#946b3c');
     ctx.save(); ctx.fillStyle = '#070b1e'; ctx.strokeStyle = '#c89b44'; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.arc(260, 96, 76, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    const neb = ctx.createRadialGradient(260, 96, 6, 260, 96, 70);
+    neb.addColorStop(0, 'rgba(45,212,191,0.22)'); neb.addColorStop(1, 'rgba(7,11,30,0)');
+    ctx.fillStyle = neb; ctx.beginPath(); ctx.arc(260, 96, 70, 0, Math.PI * 2); ctx.fill();
     const stars = [[226, 76], [254, 58], [288, 72], [270, 96]];
     if (diff('star-constellation')) stars.push([236, 98]);
     ctx.strokeStyle = 'rgba(253,230,138,0.45)'; ctx.lineWidth = 1.4;
@@ -99,6 +104,8 @@ export const plateObservatory = {
     ctx.fillStyle = diff('owl-bookend') ? '#fbbf24' : '#94a3b8';
     ctx.beginPath(); ctx.arc(-6, -6, 4.5, 0, Math.PI * 2); ctx.arc(6, -6, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.restore();
+    drawOpenJournal(ctx, 184, 376, 42, 20, '#4a2c16');
+    drawDustMotes(ctx, 100, 40, 320, 320, 18, '#bae6fd', this.seed + 11);
     applyPaperFinish(ctx, w, h, this.seed, 0.22);
   },
 };

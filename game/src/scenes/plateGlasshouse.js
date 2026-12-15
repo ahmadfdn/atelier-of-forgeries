@@ -1,8 +1,9 @@
 // Plate I: Sunlit Botanical Glasshouse (Apprentice - 8 anomalies - 105s)
 import {
-  INK, applyPaperFinish, drawBird, drawBookStack, drawFernCluster, drawGradientRect,
-  drawLantern, drawLightShaft, drawRug, drawSleepingCat, drawSoftShadow,
-  drawTerracottaPot, drawWoodPlanks, drawWoodShelf, roundRectPath,
+  INK, applyPaperFinish, drawBird, drawBookStack, drawCloudBank, drawDistantLandscape,
+  drawDustMotes, drawFernCluster, drawGradientRect, drawHangingBasket, drawLantern,
+  drawLightShaft, drawOpenJournal, drawRug, drawSleepingCat, drawSoftShadow,
+  drawTerracottaPot, drawTileFloor, drawWoodShelf, drawWroughtFiligree, roundRectPath,
 } from '../engine/artPrimitives.js';
 
 export const plateGlasshouse = {
@@ -26,26 +27,40 @@ export const plateGlasshouse = {
   ],
   render(ctx, w, h, variant) {
     const diff = (id) => variant === 'forgery' && id;
+    // 1. Morning sky, soft clouds & distant Victorian botanical grounds
     drawGradientRect(ctx, 0, 0, w, 340, '#f7e6b7', '#cde4c8');
-    ctx.fillStyle = '#73a580';
-    for (const [tx, tr] of [[68, 42], [148, 52], [250, 48], [362, 54], [452, 46]]) {
-      ctx.beginPath(); ctx.arc(tx, 265, tr, 0, Math.PI * 2); ctx.fill();
-    }
+    drawCloudBank(ctx, 24, 34, 470, 68, 'rgba(255,252,240,0.65)', this.seed + 2);
+    drawDistantLandscape(ctx, 0, 175, w, 165, 'garden');
+
+    // 2. Iron conservatory ribs, arch & Victorian filigree
     ctx.strokeStyle = '#3b4e43'; ctx.lineWidth = 4;
     for (let x = 52; x <= 468; x += 104) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 340); ctx.stroke(); }
     ctx.beginPath(); ctx.arc(260, 145, 208, Math.PI, 0); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(0, 145); ctx.lineTo(w, 145); ctx.moveTo(0, 235); ctx.lineTo(w, 235); ctx.stroke();
+    drawWroughtFiligree(ctx, 186, 145, 36, '#3b4e43');
+    drawWroughtFiligree(ctx, 334, 145, 36, '#3b4e43');
+
+    // Stained-glass crest diamond (Anomaly 1)
     ctx.save();
     ctx.fillStyle = diff('stained-diamond') ? '#be123c' : '#eab308'; ctx.strokeStyle = INK; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(260, 50); ctx.lineTo(286, 78); ctx.lineTo(260, 106); ctx.lineTo(234, 78); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#fef3c7'; ctx.beginPath(); ctx.arc(260, 78, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.restore();
+
+    // Sunbeams & floating pollen/dust motes
     drawLightShaft(ctx, 130, 0, 230, 0, 390, 420, 220, 420, 'rgba(255,245,190,0.34)', 'rgba(255,245,190,0)');
     drawLightShaft(ctx, 290, 0, 370, 0, 500, 380, 390, 380, 'rgba(255,240,180,0.25)', 'rgba(255,240,180,0)');
+    drawDustMotes(ctx, 160, 50, 260, 340, 22, '#fffbeb', this.seed + 5);
+
+    // Conservatory sparrows (Anomaly 2)
     drawBird(ctx, 372, 86, 0.9, '#8c6239', true);
     drawBird(ctx, 404, 82, 0.85, '#a47148', false);
     drawBird(ctx, 462, 86, 0.9, '#7f5539', false);
     if (diff('roof-birds')) drawBird(ctx, 434, 82, 0.88, '#9c6644', true);
+
+    // Hanging floral baskets & corner ivy vines
+    drawHangingBasket(ctx, 186, 152, 0.92, '#fb7185', this.seed + 7);
+    drawHangingBasket(ctx, 334, 152, 0.92, '#f59e0b', this.seed + 9);
     ctx.save();
     for (const [vx, dir] of [[34, 1], [486, -1]]) {
       ctx.strokeStyle = '#1b4332'; ctx.lineWidth = 2.4;
@@ -56,22 +71,43 @@ export const plateGlasshouse = {
       }
     }
     ctx.restore();
+
+    // 3. Brick wainscot with stone coping & tiled conservatory floor
     drawGradientRect(ctx, 0, 336, w, 62, '#a86446', '#7b412a', 1.8);
-    ctx.save(); ctx.strokeStyle = 'rgba(42,20,12,0.4)'; ctx.lineWidth = 1.1;
+    drawGradientRect(ctx, 0, 332, w, 9, '#d6c7ae', '#a8967a', 1.5);
+    ctx.save(); ctx.strokeStyle = 'rgba(42,20,12,0.42)'; ctx.lineWidth = 1.1;
     for (let row = 0; row < 4; row++) {
-      const ry = 336 + row * 15.5, offset = (row % 2) * 24;
+      const ry = 341 + row * 14.5, offset = (row % 2) * 24;
       ctx.beginPath(); ctx.moveTo(0, ry); ctx.lineTo(w, ry); ctx.stroke();
-      for (let bx = offset; bx < w; bx += 48) { ctx.beginPath(); ctx.moveTo(bx, ry); ctx.lineTo(bx, Math.min(398, ry + 15.5)); ctx.stroke(); }
+      for (let bx = offset; bx < w; bx += 48) { ctx.beginPath(); ctx.moveTo(bx, ry); ctx.lineTo(bx, Math.min(398, ry + 14.5)); ctx.stroke(); }
     }
     ctx.restore();
-    drawWoodPlanks(ctx, 0, 398, w, h - 398, '#d7be98', '#aa8a60', this.seed, 6);
+    drawTileFloor(ctx, 0, 398, w, h - 398, '#d9bf97', '#c29c6e', 'rgba(65,42,24,0.42)', 9, 4);
+
+    // Coiled green garden hose on left wainscot
+    ctx.save(); ctx.strokeStyle = '#14532d'; ctx.lineWidth = 6;
+    for (let r = 0; r < 3; r++) { ctx.beginPath(); ctx.ellipse(44, 376, 16 - r * 3, 12 - r * 2, 0, 0, Math.PI * 2); ctx.stroke(); }
+    ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 3.2;
+    for (let r = 0; r < 3; r++) { ctx.beginPath(); ctx.ellipse(44, 376, 16 - r * 3, 12 - r * 2, 0, 0, Math.PI * 2); ctx.stroke(); }
+    ctx.restore();
+
+    // 4. Potting shelves + rich botanical props
     drawWoodShelf(ctx, 44, 292, 168, 12, '#8b5a34', '#5c381c');
     drawWoodShelf(ctx, 308, 292, 168, 12, '#8b5a34', '#5c381c');
     drawLantern(ctx, 112, 132, 1.05, '#c89b44', '#fcd34d', !diff('hanging-lantern'));
+
+    // Ceramic pitcher & seed packets on left shelf
+    ctx.save(); ctx.fillStyle = '#e7dcc2'; ctx.strokeStyle = INK; ctx.lineWidth = 1.4;
+    roundRectPath(ctx, 54, 266, 20, 26, 5); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#d97706'; ctx.fillRect(54, 276, 20, 4);
+    ctx.restore();
+
     drawFernCluster(ctx, 112, 238, 1.05, '#2d6a4f', '#52b788', this.seed + 11);
     drawTerracottaPot(ctx, 112, 268, 46, 42, diff('cobalt-planter') ? '#2563eb' : '#d2693c', diff('cobalt-planter') ? '#60a5fa' : '#e48a5b', '#f4e2c2');
     drawTerracottaPot(ctx, 174, 275, 26, 28, '#c96238', '#df8358');
     drawFernCluster(ctx, 174, 257, 0.55, '#40916c', '#74c69d', this.seed + 14);
+
+    // Center tall botanical tree with blossom buds
     drawFernCluster(ctx, 260, 212, 1.35, '#1b4332', '#40916c', this.seed + 17);
     for (const [bx, by] of [[242, 186], [262, 174], [279, 192]]) {
       ctx.fillStyle = '#fb7185'; ctx.strokeStyle = INK; ctx.lineWidth = 1.1;
@@ -79,7 +115,13 @@ export const plateGlasshouse = {
     }
     drawTerracottaPot(ctx, 260, 262, 54, 48, '#b55632', '#d6784f');
     drawWoodShelf(ctx, 212, 292, 96, 12, '#8b5a34', '#5c381c');
-    drawBookStack(ctx, 318, 292, [{ w: 13, h: 42, color: '#2b6cb0' }, { w: 15, h: 48, color: '#2f855a' }, { w: 12, h: 38, color: '#b7791f' }]);
+
+    drawBookStack(ctx, 314, 292, [{ w: 13, h: 42, color: '#2b6cb0' }, { w: 15, h: 48, color: '#2f855a' }, { w: 12, h: 38, color: '#b7791f' }]);
+    // Twine spool on far right shelf
+    ctx.save(); ctx.fillStyle = '#c4955e'; ctx.strokeStyle = INK; ctx.lineWidth = 1.4;
+    roundRectPath(ctx, 444, 268, 18, 24, 3); ctx.fill(); ctx.stroke(); ctx.restore();
+
+    // Specimen Cloche (Anomaly 5)
     ctx.save(); drawSoftShadow(ctx, 398, 292, 30, 5, 0.2);
     ctx.fillStyle = '#4a3121'; ctx.strokeStyle = INK; ctx.lineWidth = 1.6;
     roundRectPath(ctx, 370, 282, 56, 10, 3); ctx.fill(); ctx.stroke();
@@ -90,8 +132,15 @@ export const plateGlasshouse = {
     ctx.fillStyle = 'rgba(219,244,255,0.24)'; ctx.strokeStyle = '#6c8b99'; ctx.lineWidth = 1.6;
     ctx.beginPath(); ctx.arc(398, 255, 24, Math.PI, 0); ctx.lineTo(422, 282); ctx.lineTo(374, 282); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.restore();
+
+    // 5. Floor rug, ginger cat (Anomaly 7), stone koi fountain (Anomaly 8) & foreground props
     drawRug(ctx, 112, 456, 62, 24, '#9e3b33', '#e9c46a', '#264653');
     drawSleepingCat(ctx, 108, 446, '#df823b', '#9c4a1a', diff('ginger-cat') ? 'right' : 'left');
+    drawOpenJournal(ctx, 186, 526, 48, 26, '#5c381f');
+    drawTerracottaPot(ctx, 42, 514, 30, 32, '#c8643a', '#df8358');
+    drawTerracottaPot(ctx, 466, 502, 36, 44, '#b55632', '#d6784f', '#eab308');
+    drawFernCluster(ctx, 466, 474, 0.7, '#2d6a4f', '#52b788', this.seed + 21);
+
     drawSoftShadow(ctx, 268, 494, 88, 18, 0.25);
     ctx.save(); ctx.fillStyle = '#9ea6a0'; ctx.strokeStyle = INK; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.ellipse(268, 476, 84, 30, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -109,6 +158,8 @@ export const plateGlasshouse = {
     drawKoi(240, 472, 0.2, '#f97316'); drawKoi(292, 468, 2.9, '#fef3c7');
     if (diff('fountain-koi')) drawKoi(266, 480, -0.4, '#ef4444');
     ctx.restore();
+
+    // Potting bench & Copper Watering Can (Anomaly 6)
     drawWoodShelf(ctx, 368, 408, 118, 12, '#7c4d2b', '#4d2d16');
     ctx.save(); drawSoftShadow(ctx, 422, 408, 28, 5, 0.22);
     ctx.fillStyle = '#c86d42'; ctx.strokeStyle = INK; ctx.lineWidth = 1.7;

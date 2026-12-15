@@ -284,3 +284,120 @@ export function drawFramedArtwork(ctx, x, y, w, h, frameColor, matColor, artRend
   artRenderer(ctx, x + 8, y + 8, w - 16, h - 16);
   ctx.restore();
 }
+
+export function drawCloudBank(ctx, x, y, w, h, color, seed) {
+  const rng = createRng(seed);
+  ctx.save(); ctx.fillStyle = color;
+  for (let i = 0; i < 6; i++) {
+    const cx = x + (i / 5) * w * 0.85 + rng() * 18, cy = y + h * 0.45 + (rng() - 0.5) * h * 0.4;
+    const rx = 24 + rng() * 24, ry = 10 + rng() * 10;
+    ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+
+export function drawDistantLandscape(ctx, x, y, w, h, style) {
+  ctx.save();
+  if (style === 'garden') {
+    ctx.fillStyle = '#9ec39e';
+    ctx.beginPath(); ctx.moveTo(x, y + h); ctx.quadraticCurveTo(x + w * 0.3, y + h * 0.3, x + w * 0.65, y + h * 0.6);
+    ctx.quadraticCurveTo(x + w * 0.85, y + h * 0.35, x + w, y + h * 0.55); ctx.lineTo(x + w, y + h); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#73a580';
+    ctx.beginPath(); ctx.moveTo(x, y + h); ctx.quadraticCurveTo(x + w * 0.25, y + h * 0.55, x + w * 0.55, y + h * 0.72);
+    ctx.quadraticCurveTo(x + w * 0.8, y + h * 0.5, x + w, y + h * 0.75); ctx.lineTo(x + w, y + h); ctx.closePath(); ctx.fill();
+    // Distant Victorian cupola silhouette & organic cypresses
+    ctx.fillStyle = 'rgba(72,107,84,0.65)';
+    ctx.beginPath(); ctx.arc(x + w * 0.72, y + h * 0.46, 22, Math.PI, 0); ctx.fill();
+    ctx.fillRect(x + w * 0.72 - 24, y + h * 0.46, 48, 36);
+    for (const [tx, th] of [[0.1, 68], [0.22, 54], [0.46, 46], [0.88, 64]]) {
+      ctx.beginPath(); ctx.ellipse(x + w * tx, y + h - th * 0.4, 13, th * 0.6, 0, 0, Math.PI * 2); ctx.fill();
+    }
+  } else if (style === 'rooftops') {
+    ctx.fillStyle = '#091122';
+    ctx.beginPath(); ctx.moveTo(x, y + h);
+    ctx.lineTo(x, y + h * 0.55); ctx.lineTo(x + w * 0.22, y + h * 0.34); ctx.lineTo(x + w * 0.42, y + h * 0.55);
+    ctx.lineTo(x + w * 0.64, y + h * 0.48); ctx.lineTo(x + w * 0.74, y + h * 0.16); ctx.lineTo(x + w * 0.84, y + h * 0.48);
+    ctx.lineTo(x + w, y + h * 0.42); ctx.lineTo(x + w, y + h); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#fde68a'; ctx.beginPath(); ctx.arc(x + w * 0.74, y + h * 0.44, 4.5, 0, Math.PI * 2); ctx.fill();
+  } else if (style === 'mountains') {
+    ctx.fillStyle = '#6da58e';
+    ctx.beginPath(); ctx.moveTo(x, y + h); ctx.lineTo(x + w * 0.25, y + h * 0.35); ctx.lineTo(x + w * 0.55, y + h * 0.65);
+    ctx.lineTo(x + w * 0.82, y + h * 0.28); ctx.lineTo(x + w, y + h * 0.6); ctx.lineTo(x + w, y + h); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#4c806c';
+    ctx.fillRect(x + w * 0.79, y + h * 0.16, 16, 14);
+    ctx.beginPath(); ctx.moveTo(x + w * 0.75, y + h * 0.16); ctx.lineTo(x + w * 0.82, y + h * 0.06); ctx.lineTo(x + w * 0.89, y + h * 0.16); ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+}
+
+export function drawTileFloor(ctx, x, y, w, h, c1, c2, groutCol, cols = 8, rows = 4) {
+  ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  const rowH = h / rows, colW = w / cols;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const tx = x + c * colW, ty = y + r * rowH;
+      ctx.fillStyle = (r + c) % 2 === 0 ? c1 : c2;
+      ctx.fillRect(tx, ty, colW, rowH);
+      ctx.strokeStyle = groutCol; ctx.lineWidth = 1.2; ctx.strokeRect(tx, ty, colW, rowH);
+      ctx.fillStyle = 'rgba(255,248,225,0.08)'; ctx.fillRect(tx + 2, ty + 2, colW - 4, 3);
+    }
+  }
+  ctx.restore();
+}
+
+export function drawBrassGear(ctx, cx, cy, r, teeth = 8, fillCol = '#b88b3a') {
+  ctx.save(); ctx.translate(cx, cy); ctx.fillStyle = fillCol; ctx.strokeStyle = INK; ctx.lineWidth = 1.3;
+  ctx.beginPath();
+  for (let i = 0; i < teeth * 2; i++) {
+    const a = (i * Math.PI) / teeth, rad = i % 2 === 0 ? r : r * 0.78;
+    if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad); else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+  }
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#2b2019'; ctx.beginPath(); ctx.arc(0, 0, r * 0.34, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+
+export function drawHangingBasket(ctx, cx, cy, scale, flowerCol, seed) {
+  ctx.save(); ctx.translate(cx, cy); ctx.scale(scale, scale);
+  ctx.strokeStyle = INK; ctx.lineWidth = 1.3;
+  ctx.beginPath(); ctx.moveTo(0, -48); ctx.lineTo(-18, 0); ctx.moveTo(0, -48); ctx.lineTo(18, 0); ctx.stroke();
+  drawFernCluster(ctx, 0, -2, 0.72, '#2d6a4f', '#52b788', seed);
+  ctx.fillStyle = '#9c6644'; ctx.beginPath(); ctx.moveTo(-19, 0); ctx.lineTo(19, 0); ctx.lineTo(13, 14); ctx.lineTo(-13, 14); ctx.closePath(); ctx.fill(); ctx.stroke();
+  for (const [fx, fy] of [[-12, -10], [0, -14], [11, -8]]) {
+    ctx.fillStyle = flowerCol; ctx.beginPath(); ctx.arc(fx, fy, 3.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+export function drawOpenJournal(ctx, cx, cy, w, h, inkCol = '#5c3a21') {
+  drawSoftShadow(ctx, cx, cy + h * 0.45, w * 0.52, 5, 0.22);
+  ctx.save(); ctx.translate(cx, cy);
+  ctx.fillStyle = '#5c381f'; ctx.strokeStyle = INK; ctx.lineWidth = 1.4;
+  roundRectPath(ctx, -w * 0.5, -h * 0.5, w, h, 3); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#f6ebd2';
+  ctx.fillRect(-w * 0.46, -h * 0.42, w * 0.44, h * 0.84); ctx.strokeRect(-w * 0.46, -h * 0.42, w * 0.44, h * 0.84);
+  ctx.fillRect(w * 0.02, -h * 0.42, w * 0.44, h * 0.84); ctx.strokeRect(w * 0.02, -h * 0.42, w * 0.44, h * 0.84);
+  ctx.strokeStyle = inkCol; ctx.lineWidth = 1;
+  for (let i = -2; i <= 2; i++) {
+    ctx.beginPath(); ctx.moveTo(-w * 0.4, i * 4); ctx.lineTo(-w * 0.08, i * 4);
+    ctx.moveTo(w * 0.08, i * 4); ctx.lineTo(w * 0.4, i * 4); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+export function drawDustMotes(ctx, x, y, w, h, count, color, seed) {
+  const rng = createRng(seed);
+  ctx.save(); ctx.fillStyle = color;
+  for (let i = 0; i < count; i++) {
+    ctx.globalAlpha = 0.25 + rng() * 0.55;
+    ctx.beginPath(); ctx.arc(x + rng() * w, y + rng() * h, 1 + rng() * 1.6, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+
+export function drawWroughtFiligree(ctx, cx, cy, r, color = '#3b4e43') {
+  ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.arc(cx - r * 0.5, cy, r * 0.5, Math.PI, 0); ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx + r * 0.5, cy, r * 0.5, Math.PI, 0); ctx.stroke();
+  ctx.restore();
+}
