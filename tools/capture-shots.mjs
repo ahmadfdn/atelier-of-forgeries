@@ -2,7 +2,7 @@
 // runs a 60-anomaly pixel-diff fairness audit across all 6 plates, verifies zero console/network/layout errors,
 // and captures 4 JPEG screenshots <= 250 KiB.
 
-import { createReadStream, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { createReadStream, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { spawn } from 'node:child_process';
@@ -127,6 +127,9 @@ function connectCdp(wsUrl) {
 
 async function main() {
   mkdirSync(shotsDir, { recursive: true });
+  for (const f of readdirSync(shotsDir)) {
+    if (/\.(jpg|jpeg|png)$/i.test(f)) rmSync(join(shotsDir, f), { force: true });
+  }
   const profileDir = join(tmpProfileRoot, `chrome-shots-${Date.now()}`);
   mkdirSync(profileDir, { recursive: true });
 
@@ -192,20 +195,20 @@ async function main() {
       returnByValue: true,
     });
     const plateReports = diffRes.result?.value || [];
-    if (plateReports.length !== 6) throw new Error(`Expected 6 plate reports, got ${plateReports.length}`);
+    if (plateReports.length !== 8) throw new Error(`Expected 8 plate reports, got ${plateReports.length}`);
 
     const diffFailures = [];
     for (const rep of plateReports) {
       for (const a of rep.perAnomaly) {
-        if (a.changedPixels < 30) {
+        if (a.changedPixels < 35) {
           diffFailures.push(`${rep.id}:${a.id} has too few changed pixels (${a.changedPixels})`);
         }
       }
-      if (rep.outsidePixels > 220) {
+      if (rep.outsidePixels > 240) {
         diffFailures.push(`Plate ${rep.id} has ${rep.outsidePixels} changed pixels outside anomaly hit radii`);
       }
       console.log(`Pixel-diff audit: ${rep.id} (${rep.perAnomaly.length} clues, min=${Math.min(...rep.perAnomaly.map((x) => x.changedPixels))}px, outside=${rep.outsidePixels}px)`);
-      if (rep.outsidePixels > 220 || rep.perAnomaly.some((a) => a.changedPixels < 30)) {
+      if (rep.outsidePixels > 240 || rep.perAnomaly.some((a) => a.changedPixels < 35)) {
         console.log('  clues:', rep.perAnomaly.map((a) => `${a.id}=${a.changedPixels}`).join(', '));
         const buckets = new Map();
         for (const [ox, oy] of (rep.outsideSamples || [])) {

@@ -1,4 +1,4 @@
-// Casebook Atlas modal showing live rendered previews of all 6 diorama plates and category taxonomy.
+// Casebook Atlas modal showing live rendered previews of all 8 3D isometric diorama plates and category taxonomy.
 
 import { ANOMALY_CATEGORIES, PLATE_HEIGHT, PLATE_WIDTH } from '../config.js';
 import { PLATES, getScopeSummary } from '../scenes/sceneRegistry.js';
@@ -26,7 +26,7 @@ export function createCasebookAtlas(doc, onSelectPlate) {
     });
   }
 
-  // Build static 4-category taxonomy footer
+  // Build static 6-category taxonomy footer
   taxonomy.replaceChildren();
   for (const cat of Object.values(ANOMALY_CATEGORIES)) {
     const box = doc.createElement('div');
@@ -54,7 +54,7 @@ export function createCasebookAtlas(doc, onSelectPlate) {
   function open(activePlateId, recordsByPlate) {
     const scope = getScopeSummary();
     const solvedCount = PLATES.filter((p) => recordsByPlate[p.id]?.completed).length;
-    subtitle.textContent = `${scope.plateCount} Handcrafted Diorama Plates · ${scope.totalAnomalies} Total Anomalies · ${solvedCount}/${scope.plateCount} Solved`;
+    subtitle.textContent = `${scope.plateCount} Isometric Diorama Plates · ${scope.totalAnomalies} Total Anomalies · ${scope.sets} Escalating Sets · ${solvedCount}/${scope.plateCount} Solved`;
 
     grid.replaceChildren();
     for (const plate of PLATES) {
@@ -66,14 +66,14 @@ export function createCasebookAtlas(doc, onSelectPlate) {
       const thumbWrap = doc.createElement('div');
       thumbWrap.className = 'atlas-thumb-wrap';
       const thumbCanvas = doc.createElement('canvas');
-      thumbCanvas.width = 260;
-      thumbCanvas.height = 140;
+      thumbCanvas.width = 250;
+      thumbCanvas.height = 148;
       const tctx = thumbCanvas.getContext('2d');
-      tctx.drawImage(getThumbCanvas(plate), 0, 20, PLATE_WIDTH, 320, 0, 0, 260, 140);
+      tctx.drawImage(getThumbCanvas(plate), 18, 28, PLATE_WIDTH - 36, PLATE_HEIGHT - 120, 0, 0, 250, 148);
 
       const diffBadge = doc.createElement('span');
       diffBadge.className = 'atlas-diff';
-      diffBadge.textContent = `${plate.index}. ${plate.difficulty.toUpperCase()}`;
+      diffBadge.textContent = `${plate.set.toUpperCase()} · ${plate.difficulty.toUpperCase()}`;
 
       const starsBadge = doc.createElement('span');
       starsBadge.className = 'atlas-stars';

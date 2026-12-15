@@ -33,7 +33,7 @@ export function renderPlateOverlays({
     if (!a) return;
     const ageMs = Math.max(0, nowMs - (find.timestampMs ?? nowMs));
     const popScale = ageMs < 350 ? 1 + Math.sin((ageMs / 350) * Math.PI) * 0.18 : 1;
-    const r = Math.max(20, a.hitRadius * 0.78) * popScale;
+    const r = Math.max(18, a.hitRadius * 0.72) * popScale;
 
     ctx.save();
     // Outer glow

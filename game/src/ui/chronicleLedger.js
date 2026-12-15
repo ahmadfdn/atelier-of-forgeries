@@ -44,7 +44,7 @@ export function createChronicleLedger(doc, { onOpenAtlas, onReplay, onNextPlate 
     const h = 175;
     const padL = 32;
     const padR = 14;
-    const padT = 16;
+    const padT = 24;
     const padB = 28;
     const plotW = w - padL - padR;
     const plotH = h - padT - padB;
@@ -52,6 +52,16 @@ export function createChronicleLedger(doc, { onOpenAtlas, onReplay, onNextPlate 
     const totalSlots = plate.anomalies.length;
     const splits = plate.anomalies.map((_, idx) => finds[idx]?.splitSec ?? 0);
     const maxVal = Math.max(12, ...splits);
+
+    // Inline color legend for Base vs Streak bonus bars
+    const legend = [
+      [padL + 166, '#10b981', 'Base +150'],
+      [padL + 266, '#f59e0b', 'Streak +200–250'],
+    ];
+    for (const [lx, color, label] of legend) {
+      chartSvg.appendChild(svgEl('circle', { cx: lx, cy: 11, r: 4, fill: color, stroke: '#fde68a', 'stroke-width': 0.7 }));
+      chartSvg.appendChild(svgEl('text', { x: lx + 8, y: 14, fill: '#cbb996', 'font-size': 9.5, 'font-family': 'ui-monospace, monospace' }, label));
+    }
 
     // Baseline grid lines
     for (const frac of [0, 0.5, 1]) {

@@ -4,7 +4,7 @@ import { MAX_HINTS, SIGNATURE_RULE_BANNER, WAX_REFILL_SECONDS, WAX_REFILL_STREAK
 import { computeScoreBreakdown } from '../engine/diffEngine.js';
 
 function toRoman(n) {
-  return ['I', 'II', 'III', 'IV', 'V', 'VI'][n - 1] ?? String(n);
+  return ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'][n - 1] ?? String(n);
 }
 
 export function formatClock(seconds) {
@@ -71,7 +71,10 @@ export function createHudController(doc, scopeSummary) {
     el.spineStreak.textContent = `×${state.streak}`;
 
     el.hudRemaining.textContent = `${breakdown.remainingCount} LEFT`;
-    el.hudProgress.textContent = `${breakdown.foundCount} / ${breakdown.totalCount} FOUND · ${breakdown.totalScore} PTS`;
+    el.hudProgress.textContent =
+      breakdown.hintPenaltyPoints > 0
+        ? `${breakdown.foundCount} / ${breakdown.totalCount} FOUND · ${breakdown.totalScore} PTS (-${breakdown.hintPenaltyPoints} HINT)`
+        : `${breakdown.foundCount} / ${breakdown.totalCount} FOUND · ${breakdown.totalScore} PTS`;
     el.hudAccuracy.textContent = `${breakdown.accuracyPct}% ACC`;
 
     // Seal pips
