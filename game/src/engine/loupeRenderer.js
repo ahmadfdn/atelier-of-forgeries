@@ -6,9 +6,19 @@ const ring = (ctx, x, y, r, col, lw) => { ctx.strokeStyle = col; ctx.lineWidth =
 
 export function renderPlateOverlays({
   ctx, sourceCanvas, alternateCanvas, activeAnomalies, finds, hintState,
-  cursor, loupeEnabled, uvEnabled, blinkActive, reticleActive, inkBlots, sparkles, nowMs,
+  cursor, loupeEnabled, uvEnabled, blinkActive, waxPct = 100, reticleActive, inkBlots, sparkles, nowMs,
 }) {
   const w = sourceCanvas.width, h = sourceCanvas.height;
+  // In-world Candlelight Decay chiaroscuro: dims scene edges into warm candlelight as wax drops below 40%
+  if (waxPct < 40) {
+    const dim = Math.min(0.56, ((40 - waxPct) / 40) * 0.56);
+    const cx = cursor?.active ? cursor.x : w * 0.5, cy = cursor?.active ? cursor.y : h * 0.5;
+    const cg = ctx.createRadialGradient(cx, cy, 85, cx, cy, w * 0.78);
+    cg.addColorStop(0, 'rgba(255,200,110,0.06)');
+    cg.addColorStop(0.55, `rgba(28,12,6,${(dim * 0.45).toFixed(3)})`);
+    cg.addColorStop(1, `rgba(16,6,4,${dim.toFixed(3)})`);
+    ctx.save(); ctx.fillStyle = cg; ctx.fillRect(0, 0, w, h); ctx.restore();
+  }
   if (uvEnabled) { ctx.save(); ctx.fillStyle = 'rgba(28,44,128,0.13)'; ctx.fillRect(0, 0, w, h); ctx.restore(); }
 
   finds.forEach((find, idx) => {

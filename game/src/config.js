@@ -22,12 +22,12 @@ export const SIGNATURE_RULE_BANNER =
   'CANDLELIGHT DECAY: Wax dims frame · Miss -8s · ×3 Streak +5s · [F] Blink -2s';
 
 export const ANOMALY_CATEGORIES = Object.freeze({
-  architecture: { id: 'architecture', label: 'Structure & Detail', short: 'ARCH', color: '#d97706', tip: 'Check moldings, finials, frames, brackets, and structural silhouettes.' },
-  chromatic: { id: 'chromatic', label: 'Pigment & Glaze', short: 'GLAZE', color: '#0d9488', tip: 'Compare pottery glazes, book covers, textiles, awnings, and floral tints.' },
-  count: { id: 'count', label: 'Count & Symmetry', short: 'COUNT', color: '#2563eb', tip: 'Count repeated motifs: candles, birds, bottles, pastries, koi, and pendants.' },
-  lighting: { id: 'lighting', label: 'Lantern & Glow', short: 'LIGHT', color: '#f59e0b', tip: 'Check lit vs snuffed flames, glowing lamps, beacons, and hearth embers.' },
-  signage: { id: 'signage', label: 'Clocks & Emblems', short: 'SIGN', color: '#be123c', tip: 'Verify clock hands, crest seals, menu icons, compass needles, and posters.' },
-  reflection: { id: 'reflection', label: 'Pose & Mirror', short: 'MIRROR', color: '#7c3aed', tip: 'Compare creature poses, boat/vane bearings, water reflections, and moons.' },
+  architecture: { id: 'architecture', label: 'Structure & Detail', short: 'ARCH', color: '#f59e0b', tip: 'Check moldings, finials, frames, brackets, and structural silhouettes.' },
+  chromatic: { id: 'chromatic', label: 'Pigment & Glaze', short: 'GLAZE', color: '#2dd4bf', tip: 'Compare pottery glazes, book covers, textiles, awnings, and floral tints.' },
+  count: { id: 'count', label: 'Count & Symmetry', short: 'COUNT', color: '#60a5fa', tip: 'Count repeated motifs: candles, birds, bottles, pastries, koi, and pendants.' },
+  lighting: { id: 'lighting', label: 'Lantern & Glow', short: 'LIGHT', color: '#fde047', tip: 'Check lit vs snuffed flames, glowing lamps, beacons, and hearth embers.' },
+  signage: { id: 'signage', label: 'Clocks & Emblems', short: 'SIGN', color: '#fb7185', tip: 'Verify clock hands, crest seals, menu icons, compass needles, and posters.' },
+  reflection: { id: 'reflection', label: 'Pose & Mirror', short: 'MIRROR', color: '#c084fc', tip: 'Compare creature poses, boat/vane bearings, water reflections, and moons.' },
 });
 
 export function getCategoryMeta(id) {

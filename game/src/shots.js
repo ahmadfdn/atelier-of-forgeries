@@ -36,17 +36,17 @@ export function applyShotScenario(game, shotName) {
     simulateFind(game, 1, 6.8, nowMs - 7000);
     simulateFind(game, 2, 8.2, nowMs - 5500);
     simulateFind(game, 6, 7.1, nowMs - 4000);
-    simulateFind(game, 8, 8.5, nowMs - 2600);
-    // Brass Hint Sonar on unfound Watchman Sill Owl (index 3)
+    simulateFind(game, 9, 8.5, nowMs - 2600);
+    // Brass Hint Sonar on unfound Watchman Cornice Owl (index 3)
     game.triggerHint(nowMs - 500);
-    // Clean misclick on open rug/floor well clear of Hint Zone, stamps, and UV loupe
-    game.stampAt(284, 496, nowMs - 250);
-    // Drop candle wax into critical red threshold (< 25%)
+    // Clean misclick on open dark canal water well clear of Hint Zone, stamps, and UV loupe
+    game.stampAt(288, 502, nowMs - 250);
+    // Drop candle wax into critical red chiaroscuro threshold (< 25%)
     game.state.timeLeftSec = 22;
-    const lamp = game.state.activeAnomalies[4];
+    const skiff = game.state.activeAnomalies[7];
     game.state.loupeEnabled = true;
     game.state.uvEnabled = true;
-    game.state.cursor = { x: lamp.x, y: lamp.y, active: true };
+    game.state.cursor = { x: skiff.x, y: skiff.y, active: true };
     game.renderFrame(nowMs);
     return true;
   }

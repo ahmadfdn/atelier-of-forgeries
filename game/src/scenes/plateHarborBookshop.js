@@ -1,27 +1,25 @@
-// Plate IV: Coral Harbor Bookshop Quay (Set II · Journeyman · Curated 12 / Pool 15 · 125s)
+// Plate IV: Golden-Hour Cliffside Lighthouse & Bookshop Quay (Set II · Journeyman · Curated 12 / Pool 15 · 125s)
 import {
-  A, drawArchedWindow, drawAwning, drawBirds, drawBoat, drawBookshelf, drawClock, drawCreature,
-  drawLantern, drawPottedPlant, drawSignboard, drawSkyPanorama, drawTable,
-  drawVase, drawVignettePaper, drawWaterCanal,
+  A, pWin, pFinish, pDust, pFoliage, pGlow, pShaft, pAwning, pBirds, pBoat,
+  pBooks, pClock, pCreature, pLantern, pPot, pSign, pSky, pTable, pVase, pWater, pWall, pRoof,
 } from '../engine/painterEngine.js';
 
 const ANOMALIES = [
-  A('lighthouse-beam', 504, 112, 28, 'Harbor Lighthouse Beacon', 'lighting', 'The harbor lighthouse beacon shifts from amber gold to emerald green.'),
-  A('harbor-gulls', 374, 82, 28, 'Coastal Seagulls', 'count', 'Three seagulls wheel above the harbor instead of two.'),
-  A('bookshop-clock', 114, 102, 28, 'Bookshop Gable Clock', 'signage', 'The bookshop facade clock reads 1:30 instead of 10:05.'),
-  A('shop-sign', 204, 196, 28, 'Bookseller Signboard', 'signage', 'The hanging shop plaque reads TALES instead of FOLIO.'),
-  A('upper-window', 248, 114, 28, 'Attic Reading Lamp', 'lighting', 'The warm amber light in the attic window is turned off.'),
-  A('awning-medallion', 112, 244, 28, 'Bookshop Awning Emblem', 'architecture', 'A gold anchor crest appears on the striped bookshop awning.'),
-  A('quay-lantern', 372, 274, 28, 'Harbor Post Lantern', 'lighting', 'The iron quay lamp beside the harbor wall is extinguished.'),
-  A('book-vase', 174, 344, 28, 'Outdoor Bookcart Pitcher', 'chromatic', 'The ceramic pitcher on the bookcart changes from terracotta to teal.'),
-  A('pier-cat', 298, 368, 28, 'Harbor Pier Cat', 'reflection', 'The ginger cat sitting on the stone pier faces the opposite way.'),
-  A('skiff-flag', 472, 468, 30, 'Harbor Sloop Pennant', 'chromatic', 'The moored harbor sailboat swaps its gold sail for crimson.'),
-  A('rowboat-dir', 192, 504, 30, 'Wooden Harbor Dory', 'reflection', 'The moored dory boat faces left instead of right.'),
-  A('pier-plant', 74, 382, 28, 'Bookshop Hydrangea Pot', 'chromatic', 'The blooming hydrangea pot shifts from sky blue to coral pink.'),
-  // Pool slots 13-15
-  A('shelf-globe', 272, 318, 26, 'Window Display Globe', 'chromatic', 'The brass display globe in the bookshop window changes from turquoise to gold.'),
-  A('mooring-bird', 454, 366, 26, 'Bollard Harbor Gull', 'reflection', 'The gull perched on the harbor bollard faces left instead of right.'),
-  A('buoy-bell', 334, 492, 28, 'Floating Harbor Buoy', 'chromatic', 'The harbor channel buoy changes from crimson red to bright amber.'),
+  A('lighthouse-beam', 504, 114, 28, 'Harbor Lighthouse Beacon', 'lighting', 'The cliffside lighthouse beacon glows emerald green instead of amber gold.'),
+  A('harbor-gulls', 376, 82, 28, 'Coastal Seagulls', 'count', 'Three seagulls wheel across the golden-hour harbor instead of two.'),
+  A('bookshop-clock', 112, 108, 28, 'Bookshop Gable Clock', 'signage', 'The stone bookshop facade clock reads 1:30 instead of 10:05.'),
+  A('shop-sign', 202, 202, 28, 'Bookseller Signboard', 'signage', 'The hanging bookseller sign reads TALES instead of FOLIO.'),
+  A('attic-window', 246, 118, 28, 'Attic Reading Lamp', 'lighting', 'The warm golden lamp inside the attic window has gone dark.'),
+  A('awning-crest', 108, 250, 28, 'Bookshop Awning Crest', 'architecture', 'A golden nautical seal appears on the striped bookshop awning.'),
+  A('quay-lamp', 376, 288, 28, 'Harbor Post Lantern', 'lighting', 'The iron harbor post lamp by the seawall is snuffed out.'),
+  A('bookcart-vase', 176, 352, 28, 'Bookcart Ceramic Jug', 'chromatic', 'The glazed ceramic jug on the outdoor bookcart shifts from terracotta to teal.'),
+  A('pier-cat', 298, 376, 28, 'Harbor Pier Cat', 'reflection', 'The ginger cat watching the tide from the quay faces the opposite way.'),
+  A('harbor-sloop', 470, 478, 30, 'Moored Harbor Sloop', 'chromatic', 'The moored coastal sailboat swaps its gold sail for crimson.'),
+  A('wooden-dory', 188, 506, 30, 'Harbor Wooden Dory', 'reflection', 'The wooden rowboat moored along the pier points left instead of right.'),
+  A('hydrangea-pot', 72, 392, 28, 'Quay Hydrangea Pot', 'chromatic', 'The seaside hydrangea planter blooms coral rose instead of sky blue.'),
+  A('window-globe', 268, 322, 26, 'Window Brass Globe', 'chromatic', 'The display globe in the bookshop window shifts from turquoise to gold.'),
+  A('bollard-gull', 454, 372, 26, 'Bollard Harbor Gull', 'reflection', 'The white seagull perched on the harbor bollard faces left instead of right.'),
+  A('channel-buoy', 334, 496, 28, 'Floating Channel Buoy', 'chromatic', 'The floating harbor bell buoy changes from crimson red to bright amber.'),
 ];
 
 export const plateHarborBookshop = {
@@ -29,7 +27,7 @@ export const plateHarborBookshop = {
   index: 4,
   set: 'Set II',
   title: 'Coral Harbor Bookshop Quay',
-  subtitle: 'Seaside Bookseller Alley · Golden Hour',
+  subtitle: 'Cliffside Lighthouse & Bookseller Alley · Golden Hour',
   difficulty: 'Journeyman',
   curatedCount: 12,
   timeLimitSec: 125,
@@ -37,89 +35,99 @@ export const plateHarborBookshop = {
   anomalies: ANOMALIES,
   render(ctx, w, h, variant, activeIds = null) {
     const diff = (id) => variant === 'forgery' && (!activeIds || activeIds.has(id));
-    drawSkyPanorama(ctx, 0, 0, w, 390, {
-      top: '#4e6fa8', mid: '#e28b79', bot: '#f7cfa0',
-      sun: { x: 420, y: 170, r: 120 }, clouds: 'rgba(255,240,224,0.68)',
-      mountains: 'rgba(84,104,138,0.45)', seed: 404,
+    pSky(ctx, 0, 0, w, 400, {
+      top: '#44659e', mid: '#df8876', bot: '#f7d2a1',
+      sun: { x: 404, y: 186, r: 155, discR: 22 },
+      clouds: 'rgba(255,240,224,0.72)', cloudShade: 'rgba(130,86,98,0.22)',
+      ridges: [
+        { yMin: 0.64, amp: 0.14, top: 'rgba(72,94,132,0.58)', bot: 'rgba(42,60,92,0.8)', phase: 0.6 },
+        { yMin: 0.74, amp: 0.1, top: '#4a5568', bot: '#283142', phase: 2.4 },
+      ],
+      seed: 404,
     });
 
-    const gulls = [[356, 76], [392, 86]];
-    if (diff('harbor-gulls')) gulls.push([374, 96]);
-    drawBirds(ctx, gulls, '#1e293b');
+    const gulls = [[358, 76], [394, 86]];
+    if (diff('harbor-gulls')) gulls.push([376, 96]);
+    pBirds(ctx, gulls, '#1e293b');
 
-    // Distant Stone Lighthouse (right headland) + Anomaly 1 (Beacon)
-    ctx.save(); ctx.fillStyle = '#f5efe6'; ctx.strokeStyle = '#241710'; ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.moveTo(486, 290); ctx.lineTo(494, 128); ctx.lineTo(514, 128); ctx.lineTo(522, 290); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#be123c'; ctx.fillRect(491, 178, 26, 24); ctx.fillRect(489, 232, 30, 24);
-    ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.moveTo(490, 108); ctx.lineTo(504, 92); ctx.lineTo(518, 108); ctx.closePath(); ctx.fill(); ctx.stroke();
-    const bCol = diff('lighthouse-beam') ? '#10b981' : '#fbbf24';
-    const bg = ctx.createRadialGradient(504, 114, 3, 504, 114, 32); bg.addColorStop(0, bCol); bg.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(504, 114, 32, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = bCol; ctx.fillRect(495, 108, 18, 16); ctx.strokeRect(495, 108, 18, 16);
-    ctx.restore();
+    // Dramatic Rocky Headland Cliff + Striped Lighthouse (right)
+    const cg = ctx.createLinearGradient(440, 270, 560, 380);
+    cg.addColorStop(0, '#5a6373'); cg.addColorStop(1, '#2a3140');
+    ctx.fillStyle = cg;
+    ctx.beginPath(); ctx.moveTo(418, 376); ctx.quadraticCurveTo(464, 276, 520, 276); ctx.lineTo(600, 286); ctx.lineTo(600, 376); ctx.closePath(); ctx.fill();
+    // Lighthouse Tower
+    const lg = ctx.createLinearGradient(486, 128, 522, 128);
+    lg.addColorStop(0, '#fffaf0'); lg.addColorStop(0.65, '#e5dcc8'); lg.addColorStop(1, '#9c9282');
+    ctx.fillStyle = lg;
+    ctx.beginPath(); ctx.moveTo(486, 288); ctx.lineTo(494, 126); ctx.lineTo(514, 126); ctx.lineTo(522, 288); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#b91c1c'; ctx.fillRect(491, 174, 26, 24); ctx.fillRect(489, 228, 30, 24);
+    ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.moveTo(489, 106); ctx.lineTo(504, 88); ctx.lineTo(519, 106); ctx.closePath(); ctx.fill();
+    // Volumetric Lighthouse Beacon (Anomaly 1)
+    const bCol = diff('lighthouse-beam') ? '#10b981' : '#fde047';
+    pGlow(ctx, 504, 114, 34, bCol, 'rgba(0,0,0,0)', true);
+    ctx.fillStyle = bCol; ctx.fillRect(495, 106, 18, 18);
 
-    // Bookshop Building Facade (left half, full-height)
-    ctx.save(); ctx.fillStyle = '#f3e5c8'; ctx.strokeStyle = '#241710'; ctx.lineWidth = 1.8;
-    ctx.fillRect(0, 62, 324, 328); ctx.strokeRect(0, 62, 324, 328);
-    ctx.fillStyle = '#a83c2b'; ctx.fillRect(0, 44, 330, 22); ctx.strokeRect(0, 44, 330, 22);
-    ctx.restore();
+    // Coastal Stone Bookshop Facade (left)
+    pWall(ctx, 0, 66, 326, 314, '#f0e0bf', '#bfa47e', 410, 12);
+    pRoof(ctx, 0, 40, 336, 30, '#a83c2b', '#661f14', 8);
 
-    // Anomaly 3: Bookshop Gable Clock
-    drawClock(ctx, 114, 102, 22, diff('bookshop-clock') ? 45 : 300, diff('bookshop-clock') ? 180 : 30);
-
-    // Anomaly 5: Attic Window (lit vs dark)
-    drawArchedWindow(ctx, 218, 84, 60, 62, {
+    pClock(ctx, 112, 108, 23, diff('bookshop-clock') ? 45 : 300, diff('bookshop-clock') ? 180 : 30);
+    pWin(ctx, 216, 86, 60, 64, {
       frame: '#3b2416', sill: '#8c5a32', cols: 2, rows: 2,
-      sky: diff('upper-window') ? { top: '#334155', bot: '#1e293b', seed: 41 } : { top: '#fde047', bot: '#d97706', seed: 41 },
+      glowInner: diff('attic-window') ? '#334155' : '#fef08a',
+      glowOuter: diff('attic-window') ? '#1e293b' : '#d97706',
+      spill: diff('attic-window') ? null : 'rgba(251,191,36,0.28)',
     });
 
-    // Bookshop Display Windows (packed shelves) + Anomaly 13 (Globe)
-    drawBookshelf(ctx, 24, 248, 178, 134, { wood: '#5c341d', rows: 3, seed: 405 });
-    drawBookshelf(ctx, 218, 254, 92, 128, { wood: '#5c341d', rows: 3, seed: 406 });
-    ctx.save(); ctx.fillStyle = diff('shelf-globe') ? '#eab308' : '#0ea5e9'; ctx.strokeStyle = '#241710'; ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.arc(272, 318, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
+    // Bookshop Interior Display Windows + Brass Globe
+    pBooks(ctx, 24, 254, 176, 124, 3, 405);
+    pBooks(ctx, 214, 260, 96, 118, 3, 406);
+    const gg = ctx.createRadialGradient(264, 318, 2, 268, 322, 12);
+    gg.addColorStop(0, diff('window-globe') ? '#fef08a' : '#7dd3fc');
+    gg.addColorStop(1, diff('window-globe') ? '#b45309' : '#0369a1');
+    ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(268, 322, 11.5, 0, Math.PI * 2); ctx.fill();
 
-    // Striped Red Bookshop Awning + Anomaly 6 (Awning Emblem)
-    drawAwning(ctx, 14, 216, 298, 28, '#b91c1c', '#faf3e0', 9);
-    if (diff('awning-medallion')) {
-      ctx.save(); ctx.fillStyle = '#fde047'; ctx.strokeStyle = '#241710'; ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.arc(112, 244, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
+    // Striped Red Bookshop Awning + Crest + Signboard
+    pAwning(ctx, 12, 222, 302, 28, '#b91c1c', '#faf3e0', 9);
+    if (diff('awning-crest')) {
+      ctx.save(); ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(108, 250, 10, 0, Math.PI * 2); ctx.fill(); ctx.restore();
     }
-
-    // Anomaly 4: Shop Signboard
-    drawSignboard(ctx, 162, 184, 84, 24, diff('shop-sign') ? 'TALES' : 'FOLIO', '#1e3a5f', '#fde68a');
+    pSign(ctx, 160, 190, 84, 24, diff('shop-sign') ? 'TALES' : 'FOLIO', '#1e3a5f', '#0f1c33', '#fde68a');
 
     // Stone Harbor Quay
-    ctx.fillStyle = '#c9b698'; ctx.fillRect(0, 366, w, 62);
-    ctx.strokeStyle = '#241710'; ctx.lineWidth = 1.8; ctx.strokeRect(0, 366, w, 62);
+    pWall(ctx, 0, 368, w, 62, '#c8b496', '#857058', 415, 4);
+    pFoliage(ctx, 412, 356, 26, ['#1e4d40', '#2d6a4f', '#52b788'], 416);
 
-    // Anomaly 7: Quay Post Lantern
-    drawLantern(ctx, 372, 274, 1.0, { post: true, lit: !diff('quay-lantern'), body: '#fde047' });
+    pLantern(ctx, 376, 288, 1.0, { post: true, postH: 64, lit: !diff('quay-lamp'), body: '#fde047' });
+    pTable(ctx, 124, 362, 106, 46, { top: '#8c5a32', cloth: '#fef3c7' });
+    pVase(ctx, 176, 352, 0.9, diff('bookcart-vase') ? '#2dd4bf' : '#e07a5f', diff('bookcart-vase') ? '#0f766e' : '#8c3b1e');
+    pPot(ctx, 72, 396, 0.94, ['#c96238', '#7c2d12'], ['#1b4332', '#2d6a4f', '#52b788'], 418, diff('hydrangea-pot') ? '#fb7185' : '#38bdf8');
+    pCreature(ctx, 298, 376, 'cat', '#f49a4c', '#9c4215', diff('pier-cat'), 1.12);
 
-    // Bookcart Table + Anomaly 8 (Pitcher) + Anomaly 12 (Hydrangea)
-    drawTable(ctx, 126, 356, 108, 46, { top: '#7c4d2d', cloth: '#fef3c7' });
-    drawVase(ctx, 174, 344, 0.9, diff('book-vase') ? '#0d9488' : '#c96238', '#fde68a');
-    drawPottedPlant(ctx, 74, 384, 0.95, { pot: '#b45309', leafCol: '#2d6a4f', bloom: diff('pier-plant') ? '#fb7185' : '#38bdf8' });
+    // Harbor Bollard + Gull
+    ctx.fillStyle = '#334155'; ctx.fillRect(446, 376, 16, 24);
+    pCreature(ctx, 454, 372, 'bird', '#ffffff', '#cbd5e1', diff('bollard-gull'), 1.05);
 
-    // Anomaly 9: Harbor Pier Cat + Anomaly 14: Bollard Gull
-    drawCreature(ctx, 298, 368, 'cat', '#df823b', diff('pier-cat'), 1.1);
-    ctx.fillStyle = '#334155'; ctx.fillRect(446, 372, 16, 24); ctx.strokeRect(446, 372, 16, 24);
-    drawCreature(ctx, 454, 366, 'bird', '#f8fafc', diff('mooring-bird'), 1.05);
-
-    // Shimmering Harbor Water (y=428..580)
-    drawWaterCanal(ctx, 0, 428, w, 152, {
-      deep: '#155e75', shallow: '#0e7490', shimmer: 'rgba(254,240,138,0.35)',
-      reflections: [[372, 'rgba(253,224,71,0.28)'], [504, 'rgba(251,191,36,0.28)']],
+    // Shimmering Golden-Hour Harbor Sea
+    pWater(ctx, 0, 428, w, 152, {
+      deep: '#124e66', mid: '#1a6e85', shallow: '#2a8fa3', shimmer: 'rgba(254,240,138,0.42)', seed: 422,
+      reflections: [
+        [376, 'rgba(253,224,71,0.34)', 22], [404, 'rgba(253,224,140,0.36)', 48],
+        [504, 'rgba(251,191,36,0.3)', 22],
+      ],
     });
 
-    // Anomaly 10: Moored Sloop + Anomaly 11: Wooden Dory + Anomaly 15: Buoy
-    drawBoat(ctx, 472, 488, 1.12, { hull: '#5c341d', sail: diff('skiff-flag') ? '#dc2626' : '#facc15', flag: '#fef3c7' });
-    drawBoat(ctx, 192, 504, 1.0, { hull: '#7c4d2d', flip: diff('rowboat-dir') });
-    ctx.save(); ctx.translate(334, 492);
-    ctx.fillStyle = diff('buoy-bell') ? '#f59e0b' : '#dc2626'; ctx.strokeStyle = '#241710'; ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.moveTo(-12, 8); ctx.lineTo(0, -14); ctx.lineTo(12, 8); ctx.closePath(); ctx.fill(); ctx.stroke();
+    pBoat(ctx, 470, 496, 1.14, { hull: '#5c341d', sail: diff('harbor-sloop') ? '#dc2626' : '#facc15', flag: '#fef3c7' });
+    pBoat(ctx, 188, 506, 1.0, { hull: '#7c4d2d', flip: diff('wooden-dory') });
+    ctx.save(); ctx.translate(334, 496);
+    const bg = ctx.createLinearGradient(-12, -14, 12, 8);
+    bg.addColorStop(0, diff('channel-buoy') ? '#fde047' : '#f87171');
+    bg.addColorStop(1, diff('channel-buoy') ? '#b45309' : '#991b1b');
+    ctx.fillStyle = bg; ctx.beginPath(); ctx.moveTo(-12, 8); ctx.lineTo(0, -15); ctx.lineTo(12, 8); ctx.closePath(); ctx.fill();
     ctx.restore();
 
-    drawVignettePaper(ctx, w, h, this.seed, 0.14);
+    pShaft(ctx, 340, 120, 120, 210, 460, 180, 'rgba(255,232,175,0.14)');
+    pDust(ctx, 60, 100, 480, 320, 18, '#fef3c7', 440);
+    pFinish(ctx, w, h, this.seed, 0.15);
   },
 };
